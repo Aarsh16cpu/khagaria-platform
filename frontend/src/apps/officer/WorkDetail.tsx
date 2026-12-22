@@ -4,14 +4,18 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addTask,
   approveWork,
+  createFileReference,
   deleteTask,
   fetchAudit,
   fetchDepartments,
+  fetchFileReferences,
+  fetchFlags,
   fetchOfficers,
   fetchProposal,
   fetchWorkDetail,
   patchTask,
   proposeWork,
+  resolveFileReference,
 } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -29,6 +33,9 @@ export default function WorkDetail() {
   const [newOwnerId, setNewOwnerId] = useState("");
   const [newDays, setNewDays] = useState(5);
   const [newDeps, setNewDeps] = useState<number[]>([]);
+  const [efileNum, setEfileNum] = useState("");
+  const [efileSince, setEfileSince] = useState(new Date().toISOString().slice(0, 10));
+  const [efileDecision, setEfileDecision] = useState("");
 
   const { data: work, isLoading, error } = useQuery({
     queryKey: ["work", workId, user?.id],
@@ -52,6 +59,18 @@ export default function WorkDetail() {
     queryKey: ["proposal", workId, user?.id],
     queryFn: () => fetchProposal(workId),
     enabled: Boolean(user && work && work.state === "proposed"),
+  });
+
+  const { data: flags } = useQuery({
+    queryKey: ["flags", workId, user?.id],
+    queryFn: () => fetchFlags(workId),
+    enabled: Boolean(user && workId),
+  });
+
+  const { data: fileRefs } = useQuery({
+    queryKey: ["file-refs", workId, user?.id],
+    queryFn: () => fetchFileReferences(workId),
+    enabled: Boolean(user && workId),
   });
 
   const { data: auditEvents } = useQuery({
@@ -85,6 +104,8 @@ export default function WorkDetail() {
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["work", workId] });
     await queryClient.invalidateQueries({ queryKey: ["proposal", workId] });
+    await queryClient.invalidateQueries({ queryKey: ["flags", workId] });
+    await queryClient.invalidateQueries({ queryKey: ["file-refs", workId] });
     await queryClient.invalidateQueries({ queryKey: ["audit", work?.code] });
     await queryClient.invalidateQueries({ queryKey: ["works"] });
   }
@@ -480,6 +501,105 @@ export default function WorkDetail() {
           </div>
         </section>
       )}
+
+      {(flags?.length ?? 0) > 0 && (
+        <section className="bg-red-50 border border-red-200 rounded-md p-4 space-y-2">
+          <h2 className="text-sm font-semibold text-red-900">Open Flags ({flags!.length})</h2>
+          <ul className="space-y-1.5 text-xs text-red-900">
+            {flags!.map((flag) => (
+              <li key={flag.id} className="bg-white border border-red-200 rounded p-2.5 flex flex-wrap justify-between gap-2">
+                <div>
+                  <span className="font-semibold uppercase text-[10px] bg-red-100 px-1.5 py-0.5 rounded mr-2">
+                    {flag.reason_code.replace(/_/g, " ")}
+                  </span>
+                  {flag.reason_text}
+                </div>
+                <span className="text-[11px] text-slate-600 whitespace-nowrap">
+                  {flag.responsible_office_name} · L{flag.escalation_level} ({flag.escalation_label})
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="bg-white border border-slate-200 rounded-md p-5 space-y-3">
+        <h2 className="text-base font-semibold text-slate-900">e-Office File References</h2>
+        {(fileRefs?.length ?? 0) === 0 ? (
+          <p className="text-sm text-slate-500">No linked file references yet.</p>
+        ) : (
+          <ul className="divide-y divide-slate-200 text-xs">
+            {(fileRefs ?? []).map((ref) => (
+              <li key={ref.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-mono font-semibold text-slate-900">{ref.efile_number}</span>
+                  <span className="ml-2 text-slate-600">{ref.decision_required}</span>
+                  <span className="ml-2 text-slate-500">(since {ref.pending_since})</span>
+                </div>
+                {ref.resolved_at ? (
+                  <span className="text-emerald-700 font-medium">Resolved</span>
+                ) : (
+                  ["authority", "dept_head", "coordinator"].includes(user.role) && (
+                    <button
+                      onClick={async () => {
+                        await resolveFileReference(ref.id);
+                        await refresh();
+                      }}
+                      className="text-xs border border-slate-300 rounded px-2 py-1 hover:bg-slate-50"
+                    >
+                      Mark Resolved
+                    </button>
+                  )
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {["authority", "dept_head", "coordinator"].includes(user.role) && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await createFileReference(workId, {
+                efile_number: efileNum,
+                pending_since: efileSince,
+                decision_required: efileDecision,
+              });
+              setEfileNum("");
+              setEfileDecision("");
+              await refresh();
+            }}
+            className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-200"
+          >
+            <input
+              required
+              placeholder="e-File number"
+              value={efileNum}
+              onChange={(e) => setEfileNum(e.target.value)}
+              className="border border-slate-300 rounded px-2 py-1.5 text-xs"
+            />
+            <input
+              required
+              type="date"
+              value={efileSince}
+              onChange={(e) => setEfileSince(e.target.value)}
+              className="border border-slate-300 rounded px-2 py-1.5 text-xs"
+            />
+            <input
+              required
+              placeholder="Decision required"
+              value={efileDecision}
+              onChange={(e) => setEfileDecision(e.target.value)}
+              className="border border-slate-300 rounded px-2 py-1.5 text-xs"
+            />
+            <button
+              type="submit"
+              className="bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded hover:bg-slate-800"
+            >
+              Link File
+            </button>
+          </form>
+        )}
+      </section>
 
       {["authority", "dept_head", "coordinator"].includes(user.role) && (
         <section className="bg-white border border-slate-200 rounded-md p-5">

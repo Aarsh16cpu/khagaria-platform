@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchFeatures } from "./lib/api";
 import { RoleSwitcher } from "./components/RoleSwitcher";
+import { DemoClockControl } from "./components/DemoClockControl";
 import OfficerDashboard from "./apps/officer/Dashboard";
 import LodgeWork from "./apps/officer/LodgeWork";
 import WorkDetail from "./apps/officer/WorkDetail";
@@ -40,7 +41,10 @@ export default function App() {
               )}
             </nav>
           </div>
-          <RoleSwitcher />
+          <div className="flex items-center gap-2">
+            <DemoClockControl />
+            <RoleSwitcher />
+          </div>
         </div>
       </header>
 

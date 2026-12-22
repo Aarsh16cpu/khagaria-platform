@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.db import Base
 from app.modules.org_hierarchy import models as _org_models  # noqa: F401
 from app.modules.routing_engine import models as _routing_models  # noqa: F401
+from app.modules.tracking_sla import models as _tracking_models  # noqa: F401
 from app.modules.work_graph import models as _work_models  # noqa: F401
 
 config = context.config

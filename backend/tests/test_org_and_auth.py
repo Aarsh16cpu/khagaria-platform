@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
-
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core import clock
+from app.core.auth import create_demo_token
 from app.modules.org_hierarchy import service as org_service
 from app.modules.org_hierarchy.models import Department, Office, Officer
 from seeds.seed import seed_all
@@ -43,9 +41,9 @@ def test_demo_login_and_token_validation(client: TestClient, db_session: Session
     tampered = headers["Authorization"][:-2] + ("AA" if not headers["Authorization"].endswith("AA") else "BB")
     assert client.get("/api/v1/auth/me", headers={"Authorization": tampered}).status_code == 401
 
-    # Expired token -> 401.
-    clock.set_override(clock.now() + timedelta(days=2))
-    expired_resp = client.get("/api/v1/auth/me", headers=headers)
+    # Expired token -> 401 (using real wall clock so demo clock jumps don't log users out).
+    expired_token, _ = create_demo_token(authority.id, ttl_hours=-1)
+    expired_resp = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {expired_token}"})
     assert expired_resp.status_code == 401
     assert expired_resp.json()["code"] == "TOKEN_EXPIRED"
 

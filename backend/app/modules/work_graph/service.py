@@ -813,3 +813,123 @@ def create_proposed_tasks_batch(
     for t in created_tasks:
         db.refresh(t)
     return created_tasks
+
+
+def list_active_tasks_for_sla(db: Session) -> list[tuple[Task, Work]]:
+    """Return (task, work) pairs for works in approved or in_progress state."""
+    stmt = (
+        select(Task, Work)
+        .join(Work, Work.id == Task.work_id)
+        .where(Work.state.in_(("approved", "in_progress")))
+        .order_by(Task.work_id, Task.id)
+    )
+    return list(db.execute(stmt).all())
+
+
+def ensure_task_access(
+    db: Session,
+    task_id: int,
+    user: CurrentUser,
+    *,
+    allow_dept_head: bool = True,
+) -> tuple[Task, Work]:
+    """Fetch a task and enforce backend role/ownership permissions."""
+    task = db.get(Task, task_id)
+    if task is None:
+        raise AppError(404, "TASK_NOT_FOUND", f"Task {task_id} not found.")
+    work = db.get(Work, task.work_id)
+    if work is None:
+        raise AppError(404, "WORK_NOT_FOUND", f"Work {task.work_id} not found.")
+
+    if user.role in (ROLE_AUTHORITY, ROLE_COORDINATOR):
+        return task, work
+    if allow_dept_head and user.role == ROLE_DEPT_HEAD and user.department_id == task.department_id:
+        return task, work
+    if task.owner_id == user.id:
+        return task, work
+    raise AppError(403, "FORBIDDEN", "You do not have permission to access or update this task.")
+
+
+def update_task_status(
+    db: Session,
+    *,
+    task_id: int,
+    new_status: str,
+    blocker_reason: str | None,
+    actor: CurrentUser,
+    bus: EventBus,
+) -> Task:
+    """Update a task's status with permission checks, audit logging, and work roll-up."""
+    if new_status not in TASK_STATUSES:
+        raise AppError(422, "INVALID_STATUS", f"Unknown task status '{new_status}'.")
+    task, work = ensure_task_access(db, task_id, actor)
+    if actor.role == ROLE_COORDINATOR:
+        raise AppError(403, "FORBIDDEN", "Coordinators cannot modify task execution status.")
+    if new_status == "blocked" and (not blocker_reason or not blocker_reason.strip()):
+        raise AppError(422, "BLOCKER_REASON_REQUIRED", "Provide a plain-language blocker reason.")
+
+    before = {
+        "status": task.status,
+        "blocker_reason": task.blocker_reason,
+        "work_state": work.state,
+    }
+    task.status = new_status
+    if new_status == "blocked":
+        task.blocker_reason = blocker_reason.strip()  # type: ignore[union-attr]
+        task.completed_at = None
+    elif new_status == "done":
+        task.blocker_reason = None
+        task.completed_at = clock.now()
+    else:
+        task.blocker_reason = None
+        task.completed_at = None
+
+    work_completed = False
+    if new_status in ("in_progress", "blocked") and work.state == "approved":
+        work.state = "in_progress"
+    elif new_status == "done":
+        all_tasks = list_work_tasks(db, work.id)
+        if all_tasks and all(t.status == "done" for t in all_tasks):
+            work.state = "completed"
+            work_completed = True
+        elif work.state == "approved":
+            work.state = "in_progress"
+
+    after = {
+        "status": task.status,
+        "blocker_reason": task.blocker_reason,
+        "work_state": work.state,
+    }
+    record_audit_event(
+        db,
+        actor_id=actor.id,
+        action="task.status_changed",
+        entity_type="task",
+        entity_id=task.id,
+        before=before,
+        after=after,
+        reason=task.blocker_reason,
+    )
+    if work_completed:
+        record_audit_event(
+            db,
+            actor_id=actor.id,
+            action="work.completed",
+            entity_type="work",
+            entity_id=work.code,
+            before={"state": before["work_state"]},
+            after={"state": "completed"},
+        )
+    db.commit()
+    db.refresh(task)
+
+    bus.publish(
+        "task.status_changed",
+        {"task_id": task.id, "work_id": work.id, "status": task.status, "actor_id": actor.id},
+    )
+    if work_completed:
+        bus.publish(
+            "work.completed",
+            {"work_id": work.id, "work_code": work.code, "actor_id": actor.id},
+        )
+    return task

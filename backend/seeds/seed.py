@@ -21,6 +21,7 @@ from app.core import clock
 from app.core.db import SessionLocal
 from app.modules.org_hierarchy.models import Department, Office, Officer
 from app.modules.routing_engine.models import TaskTemplate, TemplateTask
+from app.modules.tracking_sla.models import FileReference
 from app.modules.work_graph.models import Task, TaskDependency, Work
 
 DEPARTMENTS = [
@@ -399,11 +400,36 @@ def seed_templates(db: Session) -> dict[str, int]:
     }
 
 
+def seed_file_references(db: Session) -> dict[str, int]:
+    """Idempotently seed a sample pending e-Office file reference on KHG-2026-0001."""
+    work = db.scalar(select(Work).where(Work.code == "KHG-2026-0001"))
+    if work is not None:
+        task = db.scalar(
+            select(Task).where(Task.work_id == work.id, Task.title == "Desilting and Clearance")
+        )
+        existing = db.scalar(
+            select(FileReference).where(FileReference.efile_number == "E-KHG/DRN/2026/041")
+        )
+        if existing is None:
+            db.add(
+                FileReference(
+                    work_id=work.id,
+                    task_id=task.id if task else None,
+                    efile_number="E-KHG/DRN/2026/041",
+                    pending_since=clock.today() - timedelta(days=5),
+                    decision_required="Approve supplementary desilting disposal estimate",
+                )
+            )
+            db.flush()
+    return {"file_references": db.query(FileReference).count()}
+
+
 def seed_all(db: Session) -> dict[str, int]:
     """Run all phase seeds idempotently."""
     counts = seed_org(db)
     counts.update(seed_works(db))
     counts.update(seed_templates(db))
+    counts.update(seed_file_references(db))
     db.commit()
     return counts
 
