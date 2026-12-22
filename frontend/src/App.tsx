@@ -1,6 +1,7 @@
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchFeatures } from "./lib/api";
+import { RoleSwitcher } from "./components/RoleSwitcher";
 import OfficerDashboard from "./apps/officer/Dashboard";
 import LodgeWork from "./apps/officer/LodgeWork";
 import WorkDetail from "./apps/officer/WorkDetail";
@@ -39,9 +40,7 @@ export default function App() {
               )}
             </nav>
           </div>
-          <div className="text-xs text-slate-300 border border-slate-600 rounded px-2 py-1">
-            Role switcher (Phase 1)
-          </div>
+          <RoleSwitcher />
         </div>
       </header>
 
