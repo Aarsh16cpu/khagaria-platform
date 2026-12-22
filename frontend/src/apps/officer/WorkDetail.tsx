@@ -8,8 +8,10 @@ import {
   fetchAudit,
   fetchDepartments,
   fetchOfficers,
+  fetchProposal,
   fetchWorkDetail,
   patchTask,
+  proposeWork,
 } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -46,6 +48,12 @@ export default function WorkDetail() {
     enabled: Boolean(user),
   });
 
+  const { data: proposal } = useQuery({
+    queryKey: ["proposal", workId, user?.id],
+    queryFn: () => fetchProposal(workId),
+    enabled: Boolean(user && work && work.state === "proposed"),
+  });
+
   const { data: auditEvents } = useQuery({
     queryKey: ["audit", work?.code, user?.id],
     queryFn: () => fetchAudit(`work:${work!.code}`),
@@ -76,8 +84,19 @@ export default function WorkDetail() {
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["work", workId] });
+    await queryClient.invalidateQueries({ queryKey: ["proposal", workId] });
     await queryClient.invalidateQueries({ queryKey: ["audit", work?.code] });
     await queryClient.invalidateQueries({ queryKey: ["works"] });
+  }
+
+  async function handlePropose() {
+    setActionError(null);
+    try {
+      await proposeWork(workId);
+      await refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to generate proposal.");
+    }
   }
 
   async function handleAddTask(e: FormEvent) {
@@ -141,6 +160,14 @@ export default function WorkDetail() {
               </strong>
               {work.schedule_slip_days > 0 && ` (+${work.schedule_slip_days}d slip)`}
             </div>
+            {isAuthority && work.state === "draft" && (
+              <button
+                onClick={handlePropose}
+                className="mt-2 bg-slate-900 text-white text-sm font-medium px-4 py-1.5 rounded hover:bg-slate-800"
+              >
+                Generate Proposal from Template
+              </button>
+            )}
             {isAuthority && work.state === "proposed" && (
               <button
                 onClick={handleApprove}
@@ -156,6 +183,12 @@ export default function WorkDetail() {
       {actionError && (
         <div className="p-3 rounded border border-red-200 bg-red-50 text-sm text-red-700">
           {actionError}
+        </div>
+      )}
+
+      {work.state === "proposed" && proposal?.schedule_warning && (
+        <div className="p-3 rounded border border-amber-300 bg-amber-50 text-sm text-amber-900">
+          <strong>Schedule warning:</strong> {proposal.schedule_warning.message}
         </div>
       )}
 
@@ -355,6 +388,98 @@ export default function WorkDetail() {
           </form>
         )}
       </section>
+
+      {work.state === "proposed" && proposal && (
+        <section className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              Suggested Owners & Plain-Language Reasons
+            </h2>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Routing only proposes. Select an owner for each task, adjust any deadline, and click
+              <strong> Approve Plan</strong> to assign.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {proposal.tasks.map((pt) => (
+              <div key={pt.task_id} className="border border-slate-200 rounded p-3 space-y-2 bg-slate-50">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-medium text-sm text-slate-900">{pt.title}</div>
+                    <div className="text-xs text-slate-500">
+                      {pt.department_name} · Due {pt.deadline ?? "TBD"}
+                    </div>
+                  </div>
+                  {pt.is_critical && (
+                    <span className="text-[10px] uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
+                      Critical
+                    </span>
+                  )}
+                </div>
+                {pt.candidates.length === 0 ? (
+                  <p className="text-xs text-amber-800">
+                    No active eligible officers available in this department/block.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {pt.candidates.map((cand, idx) => {
+                      const isSelected = pt.owner_id === cand.officer_id;
+                      return (
+                        <div
+                          key={cand.officer_id}
+                          className={`border rounded p-2 text-xs bg-white ${
+                            isSelected ? "border-emerald-600 ring-1 ring-emerald-200" : "border-slate-200"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <div className="font-medium text-slate-900">
+                                {idx === 0 ? "★ " : ""}
+                                {cand.name}
+                              </div>
+                              <div className="text-[11px] text-slate-500">{cand.designation}</div>
+                            </div>
+                            {isAuthority && (
+                              <button
+                                onClick={async () => {
+                                  setActionError(null);
+                                  try {
+                                    await patchTask(pt.task_id, { owner_id: cand.officer_id });
+                                    await refresh();
+                                  } catch (err) {
+                                    setActionError(err instanceof Error ? err.message : "Assign failed");
+                                  }
+                                }}
+                                className={`px-2 py-1 rounded text-[11px] font-medium ${
+                                  isSelected
+                                    ? "bg-emerald-700 text-white"
+                                    : "bg-slate-900 text-white hover:bg-slate-700"
+                                }`}
+                              >
+                                {isSelected ? "Selected" : "Choose"}
+                              </button>
+                            )}
+                          </div>
+                          <ul className="mt-1.5 flex flex-wrap gap-1">
+                            {cand.explanation.map((reason) => (
+                              <li
+                                key={reason}
+                                className="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[10px]"
+                              >
+                                {reason}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {["authority", "dept_head", "coordinator"].includes(user.role) && (
         <section className="bg-white border border-slate-200 rounded-md p-5">

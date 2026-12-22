@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.db import SessionLocal
 from app.modules.org_hierarchy.models import Department, Office, Officer
+from app.modules.routing_engine.models import TaskTemplate, TemplateTask
 from app.modules.work_graph.models import Task, TaskDependency, Work
 
 DEPARTMENTS = [
@@ -321,10 +322,88 @@ def seed_works(db: Session) -> dict[str, int]:
     }
 
 
+TEMPLATES = [
+    {
+        "category": "school_repair",
+        "name": "School Repair Standard Workflow",
+        "description": "Administrative sanction precedes building repair; water supply runs in parallel.",
+        "tasks": [
+            ("Administrative Sanction", "DEO", 5, 0, None, "Departmental approval for repair work."),
+            ("Building Repair", "BCD", 10, 1, "Administrative Sanction", "Structural and classroom repair works."),
+            ("Water Supply", "PHED", 7, 2, None, "Drinking water supply restoration."),
+        ],
+    },
+    {
+        "category": "drainage_clearance",
+        "name": "Drainage Clearance Workflow",
+        "description": "Inspection followed by desilting and final flow verification.",
+        "tasks": [
+            ("Site Inspection", "BDO", 2, 0, None, "Initial site inspection of drainage line."),
+            ("Desilting and Clearance", "MPB", 5, 1, "Site Inspection", "Desilting and obstruction removal."),
+            ("Quality Verification", "BDO", 2, 2, "Desilting and Clearance", "Post-clearance flow check."),
+        ],
+    },
+    {
+        "category": "flood_relief_request",
+        "name": "Flood Relief Response Workflow",
+        "description": "Rapid assessment followed by parallel water supply and shelter setup.",
+        "tasks": [
+            ("Damage Assessment", "BDO", 2, 0, None, "Assessment of flood-affected area."),
+            ("Emergency Water Provision", "PHED", 3, 1, "Damage Assessment", "Emergency drinking water supply."),
+            ("Temporary Shelter Setup", "BCD", 4, 2, "Damage Assessment", "Temporary shelter readiness."),
+        ],
+    },
+]
+
+
+def seed_templates(db: Session) -> dict[str, int]:
+    """Idempotently seed routing task templates."""
+    depts = {d.code: d for d in db.scalars(select(Department)).all()}
+    for spec in TEMPLATES:
+        tmpl = db.scalar(select(TaskTemplate).where(TaskTemplate.category == spec["category"]))
+        if tmpl is None:
+            tmpl = TaskTemplate(
+                category=spec["category"],
+                name=spec["name"],
+                description=spec["description"],
+            )
+            db.add(tmpl)
+            db.flush()
+
+        task_by_title: dict[str, TemplateTask] = {
+            t.title: t
+            for t in db.scalars(
+                select(TemplateTask).where(TemplateTask.template_id == tmpl.id)
+            ).all()
+        }
+        for title, dept_code, days, order, dep_title, pub_summary in spec["tasks"]:
+            if title in task_by_title:
+                continue
+            dep_id = task_by_title[dep_title].id if dep_title and dep_title in task_by_title else None
+            tt = TemplateTask(
+                template_id=tmpl.id,
+                title=title,
+                department_id=depts[dept_code].id,
+                default_days=days,
+                sort_order=order,
+                depends_on_template_task_id=dep_id,
+                default_public_summary=pub_summary,
+            )
+            db.add(tt)
+            db.flush()
+            task_by_title[title] = tt
+
+    return {
+        "templates": db.query(TaskTemplate).count(),
+        "template_tasks": db.query(TemplateTask).count(),
+    }
+
+
 def seed_all(db: Session) -> dict[str, int]:
     """Run all phase seeds idempotently."""
     counts = seed_org(db)
     counts.update(seed_works(db))
+    counts.update(seed_templates(db))
     db.commit()
     return counts
 

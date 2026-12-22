@@ -746,3 +746,70 @@ def get_officer_task_metrics(
         else:
             m["on_time_rate"] = 0.0
     return metrics
+
+
+def create_proposed_tasks_batch(
+    db: Session,
+    *,
+    work_id: int,
+    task_specs: list[dict[str, Any]],
+    dep_pairs_by_index: list[tuple[int, int]],
+    actor: CurrentUser,
+) -> list[Task]:
+    """Create proposed unassigned tasks from a routing template and set state to proposed."""
+    work = db.get(Work, work_id)
+    if work is None:
+        raise AppError(404, "WORK_NOT_FOUND", f"Work {work_id} not found.")
+    if work.state != "draft":
+        raise AppError(
+            422,
+            "INVALID_STATE_TRANSITION",
+            f"Proposals can only be generated for 'draft' works (current: '{work.state}').",
+        )
+
+    existing = list_work_tasks(db, work_id)
+    if existing:
+        raise AppError(
+            422,
+            "TASKS_ALREADY_EXIST",
+            "Work already has tasks. Clear them or edit the existing plan directly.",
+        )
+
+    created_tasks: list[Task] = []
+    for idx, spec in enumerate(task_specs):
+        task = Task(
+            work_id=work_id,
+            department_id=spec["department_id"],
+            owner_id=None,  # Humans decide: never auto-assign before approval.
+            title=spec["title"],
+            planned_days=spec["planned_days"],
+            start_date=spec["start_date"],
+            deadline=spec["deadline"],
+            status="not_started",
+            public_summary=spec.get("public_summary") or spec["title"],
+            sort_order=spec.get("sort_order", idx),
+        )
+        db.add(task)
+        db.flush()
+        created_tasks.append(task)
+
+    task_ids = [t.id for t in created_tasks]
+    edge_ids = [(created_tasks[t_idx].id, created_tasks[d_idx].id) for t_idx, d_idx in dep_pairs_by_index]
+    validate_dag(task_ids, edge_ids)
+    for task_id, dep_id in edge_ids:
+        db.add(TaskDependency(task_id=task_id, depends_on_task_id=dep_id))
+
+    work.state = "proposed"
+    record_audit_event(
+        db,
+        actor_id=actor.id,
+        action="work.proposed",
+        entity_type="work",
+        entity_id=work.code,
+        before={"state": "draft"},
+        after={"state": "proposed", "task_count": len(created_tasks)},
+    )
+    db.commit()
+    for t in created_tasks:
+        db.refresh(t)
+    return created_tasks

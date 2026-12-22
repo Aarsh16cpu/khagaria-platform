@@ -278,6 +278,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/routing/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Templates */
+        get: operations["get_templates_api_v1_routing_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/works/{work_id}/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Work Plan */
+        post: operations["propose_work_plan_api_v1_works__work_id__propose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/works/{work_id}/proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch Work Proposal */
+        get: operations["fetch_work_proposal_api_v1_works__work_id__proposal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -305,6 +356,21 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** CandidateSuggestionOut */
+        CandidateSuggestionOut: {
+            /** Officer Id */
+            officer_id: number;
+            /** Name */
+            name: string;
+            /** Designation */
+            designation: string;
+            /** Office Name */
+            office_name: string;
+            /** Role */
+            role: string;
+            /** Explanation */
+            explanation: string[];
         };
         /** CurrentUserOut */
         CurrentUserOut: {
@@ -445,6 +511,61 @@ export interface components {
             /** On Leave */
             on_leave: boolean;
         };
+        /** ProposalOut */
+        ProposalOut: {
+            /** Work Id */
+            work_id: number;
+            /** Work Code */
+            work_code: string;
+            /** Work Title */
+            work_title: string;
+            /** Category */
+            category: string;
+            /** Block */
+            block: string;
+            /** State */
+            state: string;
+            /**
+             * Target Date
+             * Format: date
+             */
+            target_date: string;
+            schedule_warning: components["schemas"]["ScheduleWarningOut"] | null;
+            /** Tasks */
+            tasks: components["schemas"]["ProposedTaskOut"][];
+        };
+        /** ProposedTaskOut */
+        ProposedTaskOut: {
+            /** Task Id */
+            task_id: number;
+            /** Title */
+            title: string;
+            /** Department Id */
+            department_id: number;
+            /** Department Name */
+            department_name: string;
+            /** Owner Id */
+            owner_id: number | null;
+            /** Planned Days */
+            planned_days: number;
+            /** Start Date */
+            start_date: string | null;
+            /** Deadline */
+            deadline: string | null;
+            /** Depends On Task Ids */
+            depends_on_task_ids: number[];
+            /** Is Critical */
+            is_critical: boolean;
+            /** Candidates */
+            candidates: components["schemas"]["CandidateSuggestionOut"][];
+        };
+        /** ScheduleWarningOut */
+        ScheduleWarningOut: {
+            /** Shortfall Days */
+            shortfall_days: number;
+            /** Message */
+            message: string;
+        };
         /** TaskCreate */
         TaskCreate: {
             /** Title */
@@ -534,6 +655,38 @@ export interface components {
             public_summary?: string | null;
             /** Depends On Task Ids */
             depends_on_task_ids?: number[] | null;
+        };
+        /** TaskTemplateOut */
+        TaskTemplateOut: {
+            /** Id */
+            id: number;
+            /** Category */
+            category: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Tasks */
+            tasks: components["schemas"]["TemplateTaskOut"][];
+        };
+        /** TemplateTaskOut */
+        TemplateTaskOut: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Department Id */
+            department_id: number;
+            /** Department Name */
+            department_name: string;
+            /** Default Days */
+            default_days: number;
+            /** Sort Order */
+            sort_order: number;
+            /** Depends On Template Task Id */
+            depends_on_template_task_id: number | null;
+            /** Default Public Summary */
+            default_public_summary: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -1223,6 +1376,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyTaskOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_templates_api_v1_routing_templates_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_work_plan_api_v1_works__work_id__propose_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                work_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fetch_work_proposal_api_v1_works__work_id__proposal_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                work_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
                 };
             };
             /** @description Validation Error */

@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { createWork } from "../../lib/api";
+import { createWork, proposeWork } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 
 const CATEGORIES = [
@@ -57,6 +57,11 @@ export default function LodgeWork() {
         latitude: latitude ? Number(latitude) : null,
         longitude: longitude ? Number(longitude) : null,
       });
+      try {
+        await proposeWork(work.id);
+      } catch {
+        // If no template matches, open the draft work directly.
+      }
       navigate(`/officer/works/${work.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to lodge work.");
@@ -69,8 +74,9 @@ export default function LodgeWork() {
     <section className="max-w-2xl bg-white border border-slate-200 rounded-md p-6">
       <h1 className="text-xl font-semibold text-slate-900 mb-1">Lodge a Work</h1>
       <p className="text-sm text-slate-600 mb-5">
-        Creates a single permanent district work ID. After lodging, manage its task graph or
-        generate a template proposal (Phase 3).
+        Creates a single permanent district work ID, generates a proposed cross-department task
+        graph from the matching template, and ranks eligible officers with plain-language reasons
+        for your approval.
       </p>
 
       {error && (
@@ -195,7 +201,7 @@ export default function LodgeWork() {
             disabled={submitting}
             className="bg-slate-900 text-white text-sm font-medium px-5 py-2 rounded hover:bg-slate-800 disabled:opacity-60"
           >
-            {submitting ? "Lodging..." : "Lodge Work"}
+            {submitting ? "Lodging & proposing..." : "Lodge Work & Propose Plan"}
           </button>
         </div>
       </form>
