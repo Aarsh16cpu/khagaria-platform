@@ -5,8 +5,10 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from app.core import audit as _audit_models  # noqa: F401
 from app.core.config import get_settings
 from app.core.db import Base
+from app.modules.org_hierarchy import models as _org_models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

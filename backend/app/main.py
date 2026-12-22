@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.audit import router as audit_router
 from app.core.config import FeaturesConfig, get_features_config, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.event_bus import EventBus
@@ -58,6 +59,9 @@ def create_app(features_override: FeaturesConfig | None = None) -> FastAPI:
                 "show_officer_names": features.public.show_officer_names,
             },
         }
+
+    # Core audit read-only API.
+    app.include_router(audit_router)
 
     # Core modules are always enabled.
     for mod in (
