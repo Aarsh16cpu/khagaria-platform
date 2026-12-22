@@ -9,6 +9,7 @@ from app.core import audit as _audit_models  # noqa: F401
 from app.core.config import get_settings
 from app.core.db import Base
 from app.modules.org_hierarchy import models as _org_models  # noqa: F401
+from app.modules.public_portal import models as _public_models  # noqa: F401
 from app.modules.review_hub import models as _review_models  # noqa: F401
 from app.modules.routing_engine import models as _routing_models  # noqa: F401
 from app.modules.tracking_sla import models as _tracking_models  # noqa: F401

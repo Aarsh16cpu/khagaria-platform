@@ -22,26 +22,26 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="bg-slate-900 text-white border-b border-slate-700">
-        <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
+        <div className="max-w-7xl mx-auto px-4 py-2 min-h-14 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <Link to="/officer" className="font-semibold tracking-tight whitespace-nowrap">
               Khagaria Work Platform
             </Link>
-            <nav className="flex items-center gap-4 text-sm text-slate-200">
-              <Link to="/officer" className="hover:text-white">Dashboard</Link>
-              <Link to="/officer/works/new" className="hover:text-white">Lodge Work</Link>
-              <Link to="/officer/review" className="hover:text-white">Review Hub</Link>
-              <Link to="/field" className="hover:text-white">Field Tasks</Link>
-              <Link to="/public" className="hover:text-white">Public Portal</Link>
+            <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-200">
+              <Link to="/officer" className="hover:text-white whitespace-nowrap">Dashboard</Link>
+              <Link to="/officer/works/new" className="hover:text-white whitespace-nowrap">Lodge Work</Link>
+              <Link to="/officer/review" className="hover:text-white whitespace-nowrap">Review Hub</Link>
+              <Link to="/field" className="hover:text-white whitespace-nowrap">Field Tasks</Link>
+              <Link to="/public" className="hover:text-white whitespace-nowrap">Public Portal</Link>
               {optionalModules.includes("assets") && (
-                <span className="text-slate-400">Assets</span>
+                <span className="text-slate-400 whitespace-nowrap">Assets</span>
               )}
               {optionalModules.includes("integrations") && (
-                <span className="text-slate-400">Integrations</span>
+                <span className="text-slate-400 whitespace-nowrap">Integrations</span>
               )}
             </nav>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <DemoClockControl />
             <RoleSwitcher />
           </div>

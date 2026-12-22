@@ -15,6 +15,7 @@ import {
   fetchWorkDetail,
   patchTask,
   proposeWork,
+  publishWork,
   resolveFileReference,
 } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
@@ -36,6 +37,8 @@ export default function WorkDetail() {
   const [efileNum, setEfileNum] = useState("");
   const [efileSince, setEfileSince] = useState(new Date().toISOString().slice(0, 10));
   const [efileDecision, setEfileDecision] = useState("");
+  const [publishDelayReason, setPublishDelayReason] = useState("");
+  const [publishedMsg, setPublishedMsg] = useState<string | null>(null);
 
   const { data: work, isLoading, error } = useQuery({
     queryKey: ["work", workId, user?.id],
@@ -205,6 +208,56 @@ export default function WorkDetail() {
         <div className="p-3 rounded border border-red-200 bg-red-50 text-sm text-red-700">
           {actionError}
         </div>
+      )}
+
+      {publishedMsg && (
+        <div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-sm text-emerald-800 flex flex-wrap justify-between gap-2">
+          <span>{publishedMsg}</span>
+          <Link to={`/public/works/${work.code}`} className="font-medium underline">
+            Open Public Page →
+          </Link>
+        </div>
+      )}
+
+      {isAuthority && (
+        <section className="bg-white border border-slate-200 rounded-md p-4 flex flex-wrap items-end gap-3">
+          <div className="flex-1 min-w-[240px]">
+            <label htmlFor="delay-reason-input" className="block text-xs font-medium text-slate-700 mb-1">
+              Approved Delay Reason (optional, cleared for public release)
+            </label>
+            <input
+              id="delay-reason-input"
+              type="text"
+              value={publishDelayReason}
+              onChange={(e) => setPublishDelayReason(e.target.value)}
+              placeholder={work.approved_delay_reason || "e.g. Extended due to site clearance delay"}
+              className="w-full border border-slate-300 rounded px-2.5 py-1.5 text-sm"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              setActionError(null);
+              setPublishedMsg(null);
+              try {
+                await publishWork(work.id, publishDelayReason || undefined);
+                setPublishedMsg(`Published cleared snapshot for ${work.code}.`);
+                await refresh();
+              } catch (err) {
+                setActionError(err instanceof Error ? err.message : "Publish failed.");
+              }
+            }}
+            className="bg-blue-700 text-white text-sm font-medium px-4 py-1.5 rounded hover:bg-blue-800"
+          >
+            Publish to Public Portal
+          </button>
+          <Link
+            to={`/public/works/${work.code}`}
+            className="text-sm text-blue-700 border border-blue-200 px-3 py-1.5 rounded hover:bg-blue-50"
+          >
+            View Public Page
+          </Link>
+        </section>
       )}
 
       {work.state === "proposed" && proposal?.schedule_warning && (

@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.db import SessionLocal
 from app.modules.org_hierarchy.models import Department, Office, Officer
+from app.modules.public_portal.service import publish_work_snapshot
 from app.modules.routing_engine.models import TaskTemplate, TemplateTask
 from app.modules.tracking_sla.models import FileReference
 from app.modules.work_graph.models import Task, TaskDependency, Work
@@ -424,12 +425,32 @@ def seed_file_references(db: Session) -> dict[str, int]:
     return {"file_references": db.query(FileReference).count()}
 
 
+def seed_public_snapshots(db: Session) -> dict[str, int]:
+    """Idempotently publish initial public snapshots for sample works (no officer names)."""
+    dm = db.scalar(select(Officer).where(Officer.role == "authority"))
+    if dm is None:
+        return {"public_snapshots": 0}
+    count = 0
+    for code in ("KHG-2026-0001", "KHG-2026-0002", "KHG-2026-0003"):
+        work = db.scalar(select(Work).where(Work.code == code))
+        if work is not None:
+            publish_work_snapshot(
+                db,
+                work_id=work.id,
+                actor_id=dm.id,
+                show_officer_names=False,
+            )
+            count += 1
+    return {"public_snapshots": count}
+
+
 def seed_all(db: Session) -> dict[str, int]:
     """Run all phase seeds idempotently."""
     counts = seed_org(db)
     counts.update(seed_works(db))
     counts.update(seed_templates(db))
     counts.update(seed_file_references(db))
+    counts.update(seed_public_snapshots(db))
     db.commit()
     return counts
 
