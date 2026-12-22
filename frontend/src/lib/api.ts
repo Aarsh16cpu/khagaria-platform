@@ -642,3 +642,27 @@ export function submitCitizenFeedback(
     body: JSON.stringify(payload),
   });
 }
+
+export interface CitizenReportInternal {
+  id: number;
+  work_id: number;
+  work_code: string;
+  message: string;
+  contact: string | null;
+  status: string;
+  created_at: string;
+}
+
+export function fetchCitizenReports(): Promise<CitizenReportInternal[]> {
+  return apiFetch<CitizenReportInternal[]>("/api/v1/citizen-reports");
+}
+
+export function triageCitizenReport(
+  reportId: number,
+  status: "verified_finding" | "dismissed"
+): Promise<CitizenReportInternal> {
+  return apiFetch<CitizenReportInternal>(`/api/v1/citizen-reports/${reportId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+}

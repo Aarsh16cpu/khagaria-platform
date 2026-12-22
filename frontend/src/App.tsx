@@ -3,21 +3,25 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchFeatures } from "./lib/api";
 import { RoleSwitcher } from "./components/RoleSwitcher";
 import { DemoClockControl } from "./components/DemoClockControl";
+import { useAuth } from "./lib/auth";
 import OfficerDashboard from "./apps/officer/Dashboard";
 import LodgeWork from "./apps/officer/LodgeWork";
 import WorkDetail from "./apps/officer/WorkDetail";
 import ReviewList from "./apps/officer/ReviewList";
+import CitizenReports from "./apps/officer/CitizenReports";
 import MyTasks from "./apps/field/MyTasks";
 import PublicBrowse from "./apps/public/Browse";
 import PublicWorkPage from "./apps/public/WorkPage";
 
 export default function App() {
+  const { user } = useAuth();
   const { data: features } = useQuery({
     queryKey: ["features"],
     queryFn: fetchFeatures,
   });
 
   const optionalModules = features?.modules ?? [];
+  const canTriageReports = user && ["authority", "coordinator"].includes(user.role);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -31,6 +35,11 @@ export default function App() {
               <Link to="/officer" className="hover:text-white whitespace-nowrap">Dashboard</Link>
               <Link to="/officer/works/new" className="hover:text-white whitespace-nowrap">Lodge Work</Link>
               <Link to="/officer/review" className="hover:text-white whitespace-nowrap">Review Hub</Link>
+              {canTriageReports && (
+                <Link to="/officer/citizen-reports" className="hover:text-white whitespace-nowrap">
+                  Citizen Reports
+                </Link>
+              )}
               <Link to="/field" className="hover:text-white whitespace-nowrap">Field Tasks</Link>
               <Link to="/public" className="hover:text-white whitespace-nowrap">Public Portal</Link>
               {optionalModules.includes("assets") && (
@@ -63,6 +72,7 @@ export default function App() {
           <Route path="/officer/works/new" element={<LodgeWork />} />
           <Route path="/officer/works/:id" element={<WorkDetail />} />
           <Route path="/officer/review" element={<ReviewList />} />
+          <Route path="/officer/citizen-reports" element={<CitizenReports />} />
           <Route path="/field" element={<MyTasks />} />
           <Route path="/public" element={<PublicBrowse />} />
           <Route path="/public/works/:code" element={<PublicWorkPage />} />
