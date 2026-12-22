@@ -323,3 +323,51 @@ export function fetchAudit(entity?: string): Promise<AuditEventItem[]> {
   const qs = entity ? `?entity=${encodeURIComponent(entity)}` : "";
   return apiFetch<AuditEventItem[]>(`/api/v1/audit${qs}`);
 }
+
+export interface CandidateSuggestion {
+  officer_id: number;
+  name: string;
+  designation: string;
+  office_name: string;
+  role: string;
+  explanation: string[];
+}
+
+export interface ProposedTask {
+  task_id: number;
+  title: string;
+  department_id: number;
+  department_name: string;
+  owner_id: number | null;
+  planned_days: number;
+  start_date: string | null;
+  deadline: string | null;
+  depends_on_task_ids: number[];
+  is_critical: boolean;
+  candidates: CandidateSuggestion[];
+}
+
+export interface ProposalResponse {
+  work_id: number;
+  work_code: string;
+  work_title: string;
+  category: string;
+  block: string;
+  state: string;
+  target_date: string;
+  schedule_warning: {
+    shortfall_days: number;
+    message: string;
+  } | null;
+  tasks: ProposedTask[];
+}
+
+export function proposeWork(workId: number): Promise<ProposalResponse> {
+  return apiFetch<ProposalResponse>(`/api/v1/works/${workId}/propose`, {
+    method: "POST",
+  });
+}
+
+export function fetchProposal(workId: number): Promise<ProposalResponse> {
+  return apiFetch<ProposalResponse>(`/api/v1/works/${workId}/proposal`);
+}
