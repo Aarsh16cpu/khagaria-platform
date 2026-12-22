@@ -210,6 +210,20 @@ def get_downstream_blocked_count(db: Session, task_id: int) -> int:
     return len(visited)
 
 
+def get_task_critical_path_info(db: Session, task_id: int) -> dict[str, Any] | None:
+    """Return {'is_critical': bool, 'slack_days': int} for a task via its work DAG."""
+    task = db.get(Task, task_id)
+    if task is None:
+        return None
+    tasks = list_work_tasks(db, task.work_id)
+    edges = list_task_dependencies(db, task.work_id)
+    cp = compute_critical_path(tasks, edges)
+    return {
+        "is_critical": task.id in cp.critical_task_ids,
+        "slack_days": cp.slack_days.get(task.id, 0),
+    }
+
+
 def _visible_work_ids(db: Session, user: CurrentUser) -> set[int] | None:
     """Return None if user sees all works, otherwise the set of permitted work IDs."""
     if user.role in (ROLE_AUTHORITY, ROLE_COORDINATOR):
