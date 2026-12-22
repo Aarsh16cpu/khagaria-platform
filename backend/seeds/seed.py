@@ -55,7 +55,7 @@ OFFICES = [
 # (name, designation, office_name, role, is_active, on_leave) — all fictional
 OFFICERS = [
     ("Raghavendra Prasad", "District Magistrate (Demo)", "District Magistrate Office, Khagaria", "authority", True, False),
-    ("Ananya Verma", "District Coordinator", "District Magistrate Office, Khagaria", "coordinator", True, False),
+    ("Sunita Rao", "District Coordinator", "District Magistrate Office, Khagaria", "coordinator", True, False),
     ("Mahesh Tiwari", "District Education Officer", "District Education Office, Khagaria", "dept_head", True, False),
     ("Suresh Kulkarni", "Executive Engineer (BCD)", "Building Construction Division, Khagaria", "dept_head", True, False),
     ("Kavita Jha", "Executive Engineer (PHED)", "Public Health Engineering Division, Khagaria", "dept_head", True, False),
@@ -210,13 +210,15 @@ def seed_works(db: Session) -> dict[str, int]:
         return task
 
     # Work 1: Drainage clearance in Alauli (in_progress)
+    # Active deadlines are placed well past today (45–55d) so advancing the demo clock
+    # to Beldaur sanction_deadline + 3 (~28–35d out) keeps Beldaur ranked #1 on Review Hub.
     w1 = _ensure_work(
         "KHG-2026-0001",
         "Drainage clearance, Market Lane, Alauli",
         "drainage_clearance",
         "Alauli",
         1,
-        10,
+        55,
         "in_progress",
         25.6312,
         86.5784,
@@ -227,12 +229,12 @@ def seed_works(db: Session) -> dict[str, int]:
         completed_offset=-4,
     )
     t1b = _ensure_task(
-        w1, "Desilting and Clearance", "MPB", "Deepak Yadav", 5, -3, 3, "in_progress", 1,
+        w1, "Desilting and Clearance", "MPB", "Deepak Yadav", 5, 0, 45, "in_progress", 1,
         "Desilting work underway along Market Lane stretch.",
         depends_on=[t1a],
     )
     _ensure_task(
-        w1, "Quality Verification", "BDO", "Prakash Narayan", 2, 4, 7, "not_started", 2,
+        w1, "Quality Verification", "BDO", "Prakash Narayan", 2, 46, 52, "not_started", 2,
         "Post-clearance flow verification pending.",
         depends_on=[t1b],
     )
@@ -244,22 +246,22 @@ def seed_works(db: Session) -> dict[str, int]:
         "flood_relief_request",
         "Chautham",
         1,
-        12,
+        60,
         "approved",
         25.5651,
         86.6092,
     )
     t2a = _ensure_task(
-        w2, "Damage Assessment", "BDO", "Prakash Narayan", 2, 0, 2, "not_started", 0,
+        w2, "Damage Assessment", "BDO", "Prakash Narayan", 2, 0, 46, "not_started", 0,
         "Rapid field assessment of affected habitations scheduled.",
     )
     _ensure_task(
-        w2, "Emergency Water Provision", "PHED", "Smita Sinha", 3, 3, 6, "not_started", 1,
+        w2, "Emergency Water Provision", "PHED", "Smita Sinha", 3, 47, 52, "not_started", 1,
         "Temporary safe drinking water supply planned.",
         depends_on=[t2a],
     )
     _ensure_task(
-        w2, "Temporary Shelter Setup", "BCD", "Pooja Kumari", 4, 3, 7, "not_started", 2,
+        w2, "Temporary Shelter Setup", "BCD", "Pooja Kumari", 4, 47, 56, "not_started", 2,
         "Community shelter preparation planned.",
         depends_on=[t2a],
     )
@@ -402,7 +404,11 @@ def seed_templates(db: Session) -> dict[str, int]:
 
 
 def seed_file_references(db: Session) -> dict[str, int]:
-    """Idempotently seed a sample pending e-Office file reference on KHG-2026-0001."""
+    """Idempotently seed a resolved e-Office file reference on KHG-2026-0001.
+
+    Marked resolved so fresh DB starts with 0 open flags and the Beldaur sanction
+    ranks #1 on the review list after the demo clock advances.
+    """
     work = db.scalar(select(Work).where(Work.code == "KHG-2026-0001"))
     if work is not None:
         task = db.scalar(
@@ -419,6 +425,7 @@ def seed_file_references(db: Session) -> dict[str, int]:
                     efile_number="E-KHG/DRN/2026/041",
                     pending_since=clock.today() - timedelta(days=5),
                     decision_required="Approve supplementary desilting disposal estimate",
+                    resolved_at=clock.now(),
                 )
             )
             db.flush()
