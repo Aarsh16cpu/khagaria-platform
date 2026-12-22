@@ -60,8 +60,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     const resp = await demoLogin(officerId);
     setStoredToken(resp.access_token);
+    queryClient.clear();
     setUser(resp.user);
-    await queryClient.invalidateQueries();
   }
 
   function logout() {

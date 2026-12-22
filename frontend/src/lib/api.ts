@@ -579,3 +579,66 @@ export function closeReviewAction(actionId: number): Promise<ReviewActionItem> {
     method: "POST",
   });
 }
+
+export interface PublicTaskItem {
+  title: string;
+  office: string;
+  department: string;
+  deadline: string | null;
+  public_status: string;
+  summary: string | null;
+}
+
+export interface PublicWorkSnapshot {
+  code: string;
+  title: string;
+  block: string;
+  latitude: number | null;
+  longitude: number | null;
+  stage: string;
+  department_names: string[];
+  responsible_office_names: string[];
+  tasks_public: PublicTaskItem[];
+  deadline: string | null;
+  approved_delay_reason: string | null;
+  published_at: string;
+}
+
+export function publishWork(
+  workId: number,
+  approvedDelayReason?: string
+): Promise<PublicWorkSnapshot> {
+  return apiFetch<PublicWorkSnapshot>(`/api/v1/works/${workId}/publish`, {
+    method: "POST",
+    body: JSON.stringify({
+      approved_delay_reason: approvedDelayReason?.trim() || null,
+    }),
+  });
+}
+
+export function fetchPublicWorks(filters?: {
+  block?: string;
+  department?: string;
+  stage?: string;
+}): Promise<PublicWorkSnapshot[]> {
+  const params = new URLSearchParams();
+  if (filters?.block) params.set("block", filters.block);
+  if (filters?.department) params.set("department", filters.department);
+  if (filters?.stage) params.set("stage", filters.stage);
+  const qs = params.toString();
+  return apiFetch<PublicWorkSnapshot[]>(`/api/v1/public/works${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchPublicWork(code: string): Promise<PublicWorkSnapshot> {
+  return apiFetch<PublicWorkSnapshot>(`/api/v1/public/works/${encodeURIComponent(code)}`);
+}
+
+export function submitCitizenFeedback(
+  code: string,
+  payload: { message: string; contact?: string }
+): Promise<{ id: number; work_code: string; status: string; created_at: string }> {
+  return apiFetch(`/api/v1/public/works/${encodeURIComponent(code)}/feedback`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
