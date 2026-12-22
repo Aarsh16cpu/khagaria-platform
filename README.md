@@ -72,3 +72,13 @@ npm run build
 - **Phase 6:** Public portal, isolated snapshots, citizen feedback, mandatory leak test.
 - **Phase 7 (stretch):** IndexedDB offline queue & UI polish.
 - **Phase 8 (stretch):** Dockerfiles & `docker-compose.yml` with PostgreSQL.
+
+## Docker Quickstart (PostgreSQL 16)
+
+```bash
+docker compose up --build
+```
+- Frontend: `http://localhost:8080`
+- Backend API: `http://localhost:8000`
+
+See [docs/architecture.md](./docs/architecture.md) and [docs/handover.md](./docs/handover.md) for architecture invariants, feature flags, demo script, and handover notes.
