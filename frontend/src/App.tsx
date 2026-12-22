@@ -58,6 +58,25 @@ export default function App() {
           <Route path="/field" element={<MyTasks />} />
           <Route path="/public" element={<PublicBrowse />} />
           <Route path="/public/works/:code" element={<PublicWorkPage />} />
+          <Route
+            path="*"
+            element={
+              <section className="bg-white border border-slate-200 rounded-md p-6 text-center space-y-2">
+                <h1 className="text-lg font-semibold text-slate-900">Page not found</h1>
+                <p className="text-sm text-slate-600">
+                  Use the navigation bar above or return to the{" "}
+                  <Link to="/officer" className="text-blue-700 underline">
+                    Officer Dashboard
+                  </Link>{" "}
+                  or{" "}
+                  <Link to="/public" className="text-blue-700 underline">
+                    Public Portal
+                  </Link>
+                  .
+                </p>
+              </section>
+            }
+          />
         </Routes>
       </main>
     </div>
