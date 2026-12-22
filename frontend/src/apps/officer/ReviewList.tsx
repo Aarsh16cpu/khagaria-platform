@@ -11,6 +11,7 @@ import {
 } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { StatusBadge } from "../../components/StatusBadge";
+import { flagReasonLabel } from "../../lib/labels";
 
 function DecisionForm({
   item,
@@ -221,6 +222,9 @@ export default function ReviewList() {
                     {item.work_code}
                   </Link>
                   <StatusBadge value={item.work_state} />
+                  <span className="bg-slate-100 text-slate-800 border border-slate-200 px-2 py-0.5 rounded">
+                    {flagReasonLabel(item.reason_code)}
+                  </span>
                   <span className="bg-red-50 text-red-800 border border-red-200 px-2 py-0.5 rounded">
                     {item.days_overdue}d overdue
                   </span>

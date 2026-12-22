@@ -41,7 +41,15 @@ export default function App() {
               )}
             </nav>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/public"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-slate-100 border border-slate-500 rounded px-2.5 py-1 hover:bg-slate-800 whitespace-nowrap"
+            >
+              Open Public Portal ↗
+            </a>
             <DemoClockControl />
             <RoleSwitcher />
           </div>

@@ -2,6 +2,7 @@ import { FormEvent, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublicWork, submitCitizenFeedback } from "../../lib/api";
+import { reportStatusLabel } from "../../lib/labels";
 
 const TIMELINE = ["Under Review", "Approved", "In Progress", "Completed"];
 
@@ -46,7 +47,7 @@ export default function PublicWorkPage() {
         message,
         contact: contact.trim() || undefined,
       });
-      setSubmittedRef(`Report #${res.id} submitted (${res.status.replace(/_/g, " ")}).`);
+      setSubmittedRef(`Report #${res.id} submitted (${reportStatusLabel(res.status)}).`);
       setMessage("");
       setContact("");
     } catch (err) {
