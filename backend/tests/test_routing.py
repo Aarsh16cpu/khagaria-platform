@@ -32,7 +32,9 @@ def test_backward_schedule_and_shortfall_warning() -> None:
     assert sched[1][0] == feasible_target - timedelta(days=9)
     assert sched[0][1] == sched[1][0] - timedelta(days=1)
     assert sched[0][0] == sched[0][1] - timedelta(days=4)
-    assert sched[2][1] == feasible_target  # parallel finishes on target date
+    # Parallel task (Water, 7d) starts at min_start and finishes 8 days before target_date (8d slack).
+    assert sched[2][0] == sched[0][0]
+    assert sched[2][1] == feasible_target - timedelta(days=8)
 
     # Infeasible target: 10 days out (critical path needs 15 days -> 4 days shortfall from today).
     tight_target = today + timedelta(days=10)

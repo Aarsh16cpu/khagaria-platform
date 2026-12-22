@@ -82,7 +82,20 @@ def backward_schedule_from_target(
             ),
         }
 
-    schedule = [(latest_start[i], latest_finish[i]) for i in range(n)]
+    # Forward-assign proposed (start_date, deadline) from min_start so parallel tasks
+    # start as early as possible and retain real positive slack before target_date.
+    earliest_start: dict[int, date] = {}
+    earliest_finish: dict[int, date] = {}
+    for idx in topo:
+        duration = max(int(items[idx]["default_days"]), 1)
+        if preds[idx]:
+            es = max(earliest_finish[p] + timedelta(days=1) for p in preds[idx])
+        else:
+            es = min_start
+        earliest_start[idx] = es
+        earliest_finish[idx] = es + timedelta(days=duration - 1)
+
+    schedule = [(earliest_start[i], earliest_finish[i]) for i in range(n)]
     return schedule, warning
 
 
