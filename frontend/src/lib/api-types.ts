@@ -329,6 +329,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks/{task_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Task Status */
+        post: operations["post_task_status_api_v1_tasks__task_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Task Evidence */
+        get: operations["get_task_evidence_api_v1_tasks__task_id__evidence_get"];
+        put?: never;
+        /** Upload Evidence */
+        post: operations["upload_evidence_api_v1_tasks__task_id__evidence_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evidence/{evidence_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Evidence File */
+        get: operations["download_evidence_file_api_v1_evidence__evidence_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/works/{work_id}/file-references": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Work File References */
+        get: operations["get_work_file_references_api_v1_works__work_id__file_references_get"];
+        put?: never;
+        /** Create Work File Reference */
+        post: operations["create_work_file_reference_api_v1_works__work_id__file_references_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/file-references/{ref_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Work File Reference */
+        post: operations["resolve_work_file_reference_api_v1_file_references__ref_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Flags */
+        get: operations["get_flags_api_v1_flags_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracking/run-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trigger Sla Check */
+        post: operations["trigger_sla_check_api_v1_tracking_run_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/clock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Clock Status */
+        get: operations["get_clock_status_api_v1_admin_clock_get"];
+        put?: never;
+        /** Set Demo Clock */
+        post: operations["set_demo_clock_api_v1_admin_clock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -357,6 +496,23 @@ export interface components {
              */
             created_at: string;
         };
+        /** Body_upload_evidence_api_v1_tasks__task_id__evidence_post */
+        Body_upload_evidence_api_v1_tasks__task_id__evidence_post: {
+            /**
+             * Kind
+             * @default photo
+             */
+            kind: string;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** CandidateSuggestionOut */
         CandidateSuggestionOut: {
             /** Officer Id */
@@ -371,6 +527,25 @@ export interface components {
             role: string;
             /** Explanation */
             explanation: string[];
+        };
+        /** ClockStatusOut */
+        ClockStatusOut: {
+            /** Is Overridden */
+            is_overridden: boolean;
+            /** Now */
+            now: string;
+            /** Today */
+            today: string;
+        };
+        /** ClockUpdateRequest */
+        ClockUpdateRequest: {
+            /** Date */
+            date?: string | null;
+            /**
+             * Clear
+             * @default false
+             */
+            clear: boolean;
         };
         /** CurrentUserOut */
         CurrentUserOut: {
@@ -432,6 +607,100 @@ export interface components {
             name: string;
             /** Code */
             code: string;
+        };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /** Id */
+            id: number;
+            /** Task Id */
+            task_id: number;
+            /** Kind */
+            kind: string;
+            /** Original Filename */
+            original_filename: string;
+            /** Mime Type */
+            mime_type: string;
+            /** Uploaded By */
+            uploaded_by: number;
+            /** Uploaded By Name */
+            uploaded_by_name: string;
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+        };
+        /** FileReferenceCreate */
+        FileReferenceCreate: {
+            /** Task Id */
+            task_id?: number | null;
+            /** Efile Number */
+            efile_number: string;
+            /**
+             * Pending Since
+             * Format: date
+             */
+            pending_since: string;
+            /** Decision Required */
+            decision_required: string;
+        };
+        /** FileReferenceOut */
+        FileReferenceOut: {
+            /** Id */
+            id: number;
+            /** Work Id */
+            work_id: number;
+            /** Task Id */
+            task_id: number | null;
+            /** Efile Number */
+            efile_number: string;
+            /**
+             * Pending Since
+             * Format: date
+             */
+            pending_since: string;
+            /** Decision Required */
+            decision_required: string;
+            /** Resolved At */
+            resolved_at: string | null;
+        };
+        /** FlagOut */
+        FlagOut: {
+            /** Id */
+            id: number;
+            /** Task Id */
+            task_id: number | null;
+            /** Task Title */
+            task_title: string | null;
+            /** Work Id */
+            work_id: number;
+            /** Work Code */
+            work_code: string;
+            /** Work Title */
+            work_title: string;
+            /** Reason Code */
+            reason_code: string;
+            /** Reason Text */
+            reason_text: string;
+            /** Responsible Office Id */
+            responsible_office_id: number;
+            /** Responsible Office Name */
+            responsible_office_name: string;
+            /**
+             * Raised At
+             * Format: date-time
+             */
+            raised_at: string;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Escalation Level */
+            escalation_level: number;
+            /** Escalation Label */
+            escalation_label: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -559,6 +828,19 @@ export interface components {
             /** Candidates */
             candidates: components["schemas"]["CandidateSuggestionOut"][];
         };
+        /** RunCheckOut */
+        RunCheckOut: {
+            /** Checked At */
+            checked_at: string;
+            /** Flags Created */
+            flags_created: number;
+            /** Flags Resolved */
+            flags_resolved: number;
+            /** Flags Escalated */
+            flags_escalated: number;
+            /** Open Flags Total */
+            open_flags_total: number;
+        };
         /** ScheduleWarningOut */
         ScheduleWarningOut: {
             /** Shortfall Days */
@@ -655,6 +937,13 @@ export interface components {
             public_summary?: string | null;
             /** Depends On Task Ids */
             depends_on_task_ids?: number[] | null;
+        };
+        /** TaskStatusUpdate */
+        TaskStatusUpdate: {
+            /** Status */
+            status: string;
+            /** Blocker Reason */
+            blocker_reason?: string | null;
         };
         /** TaskTemplateOut */
         TaskTemplateOut: {
@@ -1473,6 +1762,369 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_task_status_api_v1_tasks__task_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskStatusUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_task_evidence_api_v1_tasks__task_id__evidence_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_evidence_api_v1_tasks__task_id__evidence_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_evidence_api_v1_tasks__task_id__evidence_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_evidence_file_api_v1_evidence__evidence_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                evidence_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_work_file_references_api_v1_works__work_id__file_references_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                work_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileReferenceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_work_file_reference_api_v1_works__work_id__file_references_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                work_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileReferenceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileReferenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_work_file_reference_api_v1_file_references__ref_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                ref_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileReferenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flags_api_v1_flags_get: {
+        parameters: {
+            query?: {
+                open_only?: boolean;
+                work_id?: number | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlagOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trigger_sla_check_api_v1_tracking_run_check_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_clock_status_api_v1_admin_clock_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockStatusOut"];
+                };
+            };
+        };
+    };
+    set_demo_clock_api_v1_admin_clock_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockStatusOut"];
                 };
             };
             /** @description Validation Error */

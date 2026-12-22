@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { fetchDepartments, fetchWorks, fetchWorksSummary } from "../../lib/api";
+import { fetchDepartments, fetchFlags, fetchWorks, fetchWorksSummary } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { StatusBadge } from "../../components/StatusBadge";
 
@@ -23,6 +23,12 @@ export default function OfficerDashboard() {
   const { data: departments } = useQuery({
     queryKey: ["departments", user?.id],
     queryFn: fetchDepartments,
+    enabled: Boolean(user),
+  });
+
+  const { data: flags } = useQuery({
+    queryKey: ["flags", user?.id],
+    queryFn: () => fetchFlags(),
     enabled: Boolean(user),
   });
 
@@ -72,10 +78,14 @@ export default function OfficerDashboard() {
         )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         <div className="bg-white border border-slate-200 rounded p-3">
           <div className="text-xs text-slate-500 uppercase">Total</div>
           <div className="text-2xl font-semibold">{summary?.total ?? 0}</div>
+        </div>
+        <div className="bg-red-50 border border-red-200 rounded p-3">
+          <div className="text-xs text-red-700 uppercase">Open Flags</div>
+          <div className="text-2xl font-semibold text-red-800">{flags?.length ?? 0}</div>
         </div>
         {STATES.map((st) => (
           <div key={st} className="bg-white border border-slate-200 rounded p-3">

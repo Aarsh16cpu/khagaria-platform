@@ -371,3 +371,136 @@ export function proposeWork(workId: number): Promise<ProposalResponse> {
 export function fetchProposal(workId: number): Promise<ProposalResponse> {
   return apiFetch<ProposalResponse>(`/api/v1/works/${workId}/proposal`);
 }
+
+export interface MyTaskItem {
+  id: number;
+  work_id: number;
+  work_code: string;
+  work_title: string;
+  work_block: string;
+  work_priority: number;
+  department_id: number;
+  department_name: string;
+  title: string;
+  planned_days: number;
+  start_date: string | null;
+  deadline: string | null;
+  status: string;
+  blocker_reason: string | null;
+  public_summary: string | null;
+  completed_at: string | null;
+}
+
+export interface EvidenceItem {
+  id: number;
+  task_id: number;
+  kind: string;
+  original_filename: string;
+  mime_type: string;
+  uploaded_by: number;
+  uploaded_by_name: string;
+  captured_at: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface FlagItem {
+  id: number;
+  task_id: number | null;
+  task_title: string | null;
+  work_id: number;
+  work_code: string;
+  work_title: string;
+  reason_code: string;
+  reason_text: string;
+  responsible_office_id: number;
+  responsible_office_name: string;
+  raised_at: string;
+  resolved_at: string | null;
+  escalation_level: number;
+  escalation_label: string;
+}
+
+export interface FileReferenceItem {
+  id: number;
+  work_id: number;
+  task_id: number | null;
+  efile_number: string;
+  pending_since: string;
+  decision_required: string;
+  resolved_at: string | null;
+}
+
+export interface ClockStatus {
+  is_overridden: boolean;
+  now: string;
+  today: string;
+}
+
+export function fetchMyTasks(): Promise<MyTaskItem[]> {
+  return apiFetch<MyTaskItem[]>("/api/v1/officers/me/tasks");
+}
+
+export function updateTaskStatus(
+  taskId: number,
+  payload: { status: string; blocker_reason?: string | null }
+): Promise<{ id: number; status: string; blocker_reason: string | null; work_state: string | null }> {
+  return apiFetch(`/api/v1/tasks/${taskId}/status`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function uploadTaskEvidence(
+  taskId: number,
+  file: File,
+  kind: "photo" | "document" = "photo"
+): Promise<EvidenceItem> {
+  const form = new FormData();
+  form.append("kind", kind);
+  form.append("file", file);
+  return apiFetch<EvidenceItem>(`/api/v1/tasks/${taskId}/evidence`, {
+    method: "POST",
+    body: form,
+  });
+}
+
+export function fetchTaskEvidence(taskId: number): Promise<EvidenceItem[]> {
+  return apiFetch<EvidenceItem[]>(`/api/v1/tasks/${taskId}/evidence`);
+}
+
+export function fetchFlags(workId?: number): Promise<FlagItem[]> {
+  const qs = workId ? `?work_id=${workId}&open_only=true` : "?open_only=true";
+  return apiFetch<FlagItem[]>(`/api/v1/flags${qs}`);
+}
+
+export function fetchFileReferences(workId: number): Promise<FileReferenceItem[]> {
+  return apiFetch<FileReferenceItem[]>(`/api/v1/works/${workId}/file-references`);
+}
+
+export function createFileReference(
+  workId: number,
+  payload: { task_id?: number | null; efile_number: string; pending_since: string; decision_required: string }
+): Promise<FileReferenceItem> {
+  return apiFetch<FileReferenceItem>(`/api/v1/works/${workId}/file-references`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function resolveFileReference(refId: number): Promise<FileReferenceItem> {
+  return apiFetch<FileReferenceItem>(`/api/v1/file-references/${refId}/resolve`, {
+    method: "POST",
+  });
+}
+
+export function fetchClockStatus(): Promise<ClockStatus> {
+  return apiFetch<ClockStatus>("/api/v1/admin/clock");
+}
+
+export function updateDemoClock(payload: { date?: string; clear?: boolean }): Promise<ClockStatus> {
+  return apiFetch<ClockStatus>("/api/v1/admin/clock", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

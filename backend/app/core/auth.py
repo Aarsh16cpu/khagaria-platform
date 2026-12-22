@@ -11,12 +11,11 @@ import hmac
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, Header
 from sqlalchemy.orm import Session
 
-from app.core import clock
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.errors import AppError
@@ -69,11 +68,17 @@ def _sign(payload_b64: str, secret_key: str) -> str:
     return _b64encode(digest)
 
 
-def create_demo_token(officer_id: int) -> tuple[str, int]:
+def _wall_now() -> datetime:
+    """Real wall-clock UTC time so advancing the demo clock never expires login tokens."""
+    return datetime.now(timezone.utc)
+
+
+def create_demo_token(officer_id: int, ttl_hours: int | None = None) -> tuple[str, int]:
     """Issue a signed demo bearer token and return (token, expires_at_epoch)."""
     settings = get_settings()
-    issued_at = clock.now()
-    expires_at = issued_at + timedelta(hours=settings.token_ttl_hours)
+    issued_at = _wall_now()
+    hours = settings.token_ttl_hours if ttl_hours is None else ttl_hours
+    expires_at = issued_at + timedelta(hours=hours)
     payload = {
         "sub": officer_id,
         "iat": int(issued_at.timestamp()),
@@ -100,7 +105,7 @@ def verify_demo_token(token: str) -> int:
     except (ValueError, KeyError, json.JSONDecodeError) as exc:
         raise AppError(401, "INVALID_TOKEN", "Unreadable authentication token payload.") from exc
 
-    if int(clock.now().timestamp()) > exp:
+    if int(_wall_now().timestamp()) > exp:
         raise AppError(401, "TOKEN_EXPIRED", "Authentication token has expired.")
     return officer_id
 
