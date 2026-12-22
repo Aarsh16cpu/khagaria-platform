@@ -1,0 +1,17 @@
+features:
+  assets: false
+  integrations: false
+
+routing:
+  weights:
+    open_tasks: 0.35
+    overdue_tasks: 0.35
+    similar_completed: 0.15
+    on_time_rate: 0.15
+
+sla:
+  file_pending_days: 3
+  escalation_days_per_level: 2
+
+public:
+  show_officer_names: false
