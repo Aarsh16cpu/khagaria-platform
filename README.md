@@ -81,4 +81,31 @@ docker compose up --build
 - Frontend: `http://localhost:8080`
 - Backend API: `http://localhost:8000`
 
-See [docs/architecture.md](./docs/architecture.md) and [docs/handover.md](./docs/handover.md) for architecture invariants, feature flags, demo script, and handover notes.
+See [docs/architecture.md](./docs/architecture.md), [docs/handover.md](./docs/handover.md), and [docs/DEMO_WALKTHROUGH.md](./docs/DEMO_WALKTHROUGH.md) for architecture invariants, feature flags, demo script, and handover notes.
+
+## Demo day
+
+> **Note:** Login in this prototype is a **role switcher** (`Act as:` in the top bar) using signed demo tokens for fictional seeded officers. It is designed to be replaced by real SSO/JWT inside `backend/app/core/auth.py`.
+
+1. **Reset demo database, uploads, and clock:**
+   ```powershell
+   .\reset_demo.ps1
+   ```
+   *(Refuses to run directly without `--yes` and refuses any non-SQLite `DATABASE_URL` whose database name does not contain `demo` or `dev`.)*
+
+2. **Start fresh and launch both servers (two windows):**
+   ```powershell
+   .\start_demo.ps1
+   ```
+   Opens backend on `http://127.0.0.1:8000` and frontend on `http://127.0.0.1:5173`, printing links for Officer Dashboard, Field Tasks, Review Hub, and Public Portal.
+
+3. **Run the scripted end-to-end smoke test:**
+   ```powershell
+   .\backend\.venv\Scripts\python.exe scripts\smoke_demo.py
+   ```
+   Resets the DB, runs the full Beldaur scenario through the real API, checks rank `#1` on Review Hub and zero public data leaks, and resets the clock override.
+
+4. **Demo date control:**
+   Switch **Act as:** to **Sunita Rao** (`Coordinator`) and click the date badge in the top bar to pick a date, jump **+7 days**, or **Reset to today**. While overridden, the badge highlights clearly in amber as `DEMO DATE: YYYY-MM-DD (override)`.
+
+5. **Presenter walkthrough:** Follow [docs/DEMO_WALKTHROUGH.md](./docs/DEMO_WALKTHROUGH.md) (keep it on a second device, not on the shared screen; zoom browser to 125%).

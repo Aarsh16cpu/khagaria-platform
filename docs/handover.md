@@ -66,13 +66,14 @@ Critical mandatory tests included:
 2. Switch **Act as:** to **Raghavendra Prasad** (`Authority`), click **Lodge Work**, and submit *"Repair Government Middle School, Beldaur"*.
 3. Inspect the 3-task DAG (*Administrative Sanction* → *Building Repair*, parallel *Water Supply*) and plain-language owner suggestions (no scores). Choose owners and click **Approve Plan**.
 4. Switch to **Neha Kumari** (`Field Staff`), open **Field Tasks**, update *Administrative Sanction* to **In Progress**, optionally attach a photo or test the **Work offline** IndexedDB queue.
-5. Switch to **Ananya Verma** (`Coordinator`), click the date badge in the top bar (**Demo Clock**), and advance it past the *Administrative Sanction* deadline.
+5. Switch to **Sunita Rao** (`Coordinator`), click the date badge in the top bar (**Demo Date Control**), and advance it past the *Administrative Sanction* deadline.
 6. Switch back to **Raghavendra Prasad**, open **Review Hub**, record a decision with a new owner/deadline and approved delay reason (re-approving if *Move work back to proposed* stays checked).
 7. On the work detail page, click **Publish to Public Portal** and open the public page (`/public/works/KHG-2026-0005`).
 
 ## Known Prototype Boundaries (Production Next Steps)
 
-- Replace prototype `core/auth.py` HMAC demo tokens with real SSO / OIDC / JWT and password/MFA login.
+- Prototype login uses a role switcher (`core/auth.py` HMAC demo tokens); replace with real SSO / OIDC / JWT in production.
 - Move evidence storage from local disk (`UPLOAD_DIR`) to object storage (S3/MinIO) with virus scanning.
 - Replace synchronous in-process `EventBus` and on-demand SLA checks with a scheduled worker (e.g. cron/APScheduler/Celery) if deploying multi-replica.
+- Internal citizen-report triage is available at `/officer/citizen-reports` (visible to `authority` and `coordinator`).
 - Note: Docker Desktop was not installed on the build machine, so `docker compose up --build` should be smoke-tested once in a Docker-enabled environment.
