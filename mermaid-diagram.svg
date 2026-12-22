@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250.0030666666667 1072.1" width="1250.0030666666667" height="1072.1" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="FE" data-label="Frontend (React 18 + TS + Vite + Tailwind)">
+  <rect x="233.75483968253968" y="40" width="578.422" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="233.75483968253968" y="40" width="578.422" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="245.75483968253968" y="54" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Frontend (React 18 + TS + Vite + Tailwind)</text>
+</g>
+<g class="subgraph" data-id="BE" data-label="Backend FastAPI Modular Monolith (/api/v1)">
+  <rect x="40" y="196.9" width="1170.0030666666667" height="645.1" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="196.9" width="1170.0030666666667" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="52" y="210.9" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Backend FastAPI Modular Monolith (/api/v1)</text>
+</g>
+<polyline class="edge" data-from="Officer" data-to="Main" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="538.5268396825397,120.9 538.5268396825397,180.9 530.7463396825397,180.9 530.7463396825397,240.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Field" data-to="Main" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="723.3318396825397,120.9 723.3318396825397,180.9 530.7463396825397,180.9 530.7463396825397,240.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Public" data-to="Main" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="338.1608396825397,120.9 338.1608396825397,180.9 530.7463396825397,180.9 530.7463396825397,240.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PP" data-to="Snap" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="read-only wall" points="860.7952666666667,539.9 860.7952666666667,551.9 951.3940952380954,551.9 951.3940952380954,964.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Core" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="504.7764166666666,826 504.7764166666666,896" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Main" data-to="Org" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="484.234673015873,277.8 484.234673015873,313.8 267.49024999999995,313.8 267.49024999999995,620.2 374.65287301587296,620.2 374.65287301587296,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Main" data-to="WG" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="422.2191174603174,277.8 422.2191174603174,289.8 56,289.8 56,680.2 208.05020634920632,680.2 208.05020634920632,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Main" data-to="RE" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="453.22689523809527,277.8 453.22689523809527,301.8 148.35416666666654,301.8 148.35416666666657,503" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Main" data-to="SLA" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="515.2424507936507,277.8 515.2424507936507,325.8 290.74024999999995,325.8 290.74024999999995,467 444.01874999999995,467 444.01874999999995,503" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Main" data-to="RH" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="546.2502285714286,277.8 546.2502285714286,337.8 517.5496666666667,337.8 517.5496666666667,349.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Main" data-to="PP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="577.2580063492063,277.8 577.2580063492063,313.8 825.0910666666667,313.8 825.0910666666668,503" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Main" data-to="Opt1" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="608.265784126984,277.8 608.265784126984,301.8 911.1590666666667,301.8 911.1590666666667,349.8" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Main" data-to="Opt2" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="639.2735619047619,277.8 639.2735619047619,289.8 1104.1150666666667,289.8 1104.1150666666667,349.8" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RE" data-to="WG" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="service calls" points="148.35416666666657,539.9 148.35416666666657,551.9 135.65753968253964,551.9 135.65753968253964,668.2 227.14487301587297,668.2 227.14487301587297,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RE" data-to="Org" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="service calls" points="181.07166666666657,539.9 181.07166666666657,551.9 222.15824999999995,551.9 222.15824999999995,656.2 353.0882063492063,656.2 353.0882063492063,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SLA" data-to="WG" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="service calls" points="434.3479166666666,539.9 434.3479166666666,551.9 379.5621230158729,551.9 379.5621230158729,644.2 265.33420634920634,644.2 265.33420634920634,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SLA" data-to="Org" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="service calls" points="463.36041666666665,539.9 463.36041666666665,551.9 485.23487301587295,551.9 485.23487301587295,620.2 396.2175396825396,620.2 396.2175396825396,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RH" data-to="SLA" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="service calls" points="506.3892666666667,386.70000000000005 506.3892666666667,410.70000000000005 482.70208333333335,410.70000000000005 482.70208333333335,503" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RH" data-to="WG" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="service calls" points="484.06846666666667,386.70000000000005 484.06846666666667,398.70000000000005 313.99024999999995,398.70000000000005 313.99024999999995,632.2 246.23953968253966,632.2 246.23953968253966,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RH" data-to="Org" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="service calls" points="528.7100666666666,386.70000000000005 528.7100666666666,410.70000000000005 594.8796666666667,410.70000000000005 594.8796666666667,680.2 417.7822063492063,680.2 417.7822063492063,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PP" data-to="WG" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="service calls on publish" points="789.3868666666668,539.9 789.3868666666668,551.9 711.7116666666667,551.9 711.7116666666667,668.2 284.428873015873,668.2 284.428873015873,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PP" data-to="Org" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="service calls on publish" points="813.1896666666668,539.9 813.1896666666668,575.9 844.4396666666668,575.9 844.4396666666668,692.2 439.34687301587303,692.2 439.34687301587303,704.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Org" data-to="Core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="396.21753968253967,741.1 396.21753968253967,765.1 504.7764166666666,765.1 504.7764166666666,789.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="WG" data-to="Core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="246.23953968253966,741.1 246.23953968253966,765.1 504.7764166666666,765.1 504.7764166666666,789.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RE" data-to="Core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="115.63666666666657,539.9 115.63666666666657,551.9 80.69003968253963,551.9 80.69003968253963,777.1 378.64427380952384,777.1 378.64427380952384,789.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SLA" data-to="Core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="492.3729166666667,539.9 492.3729166666667,551.9 562.163373015873,551.9 562.163373015873,753.1 530.0028452380951,753.1 530.0028452380951,789.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RH" data-to="Core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="551.0308666666667,386.70000000000005 551.0308666666667,398.70000000000005 640.2116666666667,398.70000000000005 640.2116666666667,753.1 580.4557023809523,753.1 580.4557023809523,789.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PP" data-to="Core" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="825.0910666666668,539.9 825.0910666666668,765.1 504.7764166666666,765.1 504.7764166666666,789.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="PP" data-to="Snap" data-label="read-only wall">
+  <rect x="909.8940952380954" y="891" width="82.99000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="951.3890952380954" y="906.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">read-only wall</text>
+</g>
+<g class="edge-label" data-from="RE" data-to="WG" data-label="service calls">
+  <rect x="96.15753968253964" y="582.9" width="78.83200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="135.57353968253963" y="598.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">service calls</text>
+</g>
+<g class="edge-label" data-from="RE" data-to="Org" data-label="service calls">
+  <rect x="182.65824999999995" y="582.9" width="78.83200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="222.07424999999995" y="598.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">service calls</text>
+</g>
+<g class="edge-label" data-from="SLA" data-to="WG" data-label="service calls">
+  <rect x="340.0621230158729" y="582.9" width="78.83200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="379.4781230158729" y="598.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">service calls</text>
+</g>
+<g class="edge-label" data-from="SLA" data-to="Org" data-label="service calls">
+  <rect x="445.73487301587295" y="582.9" width="78.83200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="485.15087301587295" y="598.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">service calls</text>
+</g>
+<g class="edge-label" data-from="RH" data-to="SLA" data-label="service calls">
+  <rect x="443.20208333333335" y="429.70000000000005" width="78.83200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="482.61808333333335" y="444.85" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">service calls</text>
+</g>
+<g class="edge-label" data-from="RH" data-to="WG" data-label="service calls">
+  <rect x="274.49025" y="506.30000000000007" width="78.83200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="313.90625" y="521.45" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">service calls</text>
+</g>
+<g class="edge-label" data-from="RH" data-to="Org" data-label="service calls">
+  <rect x="555.3796666666667" y="506.30000000000007" width="78.83200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="594.7956666666668" y="521.45" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">service calls</text>
+</g>
+<g class="edge-label" data-from="PP" data-to="WG" data-label="service calls on publish">
+  <rect x="647.2116666666667" y="582.9" width="128.728" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="711.5756666666667" y="598.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">service calls on publish</text>
+</g>
+<g class="edge-label" data-from="PP" data-to="Org" data-label="service calls on publish">
+  <rect x="779.9396666666668" y="582.9" width="128.728" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="844.3036666666668" y="598.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">service calls on publish</text>
+</g>
+<g class="node" data-id="DB" data-label="SQLAlchemy 2.0 + Alembic
+SQLite (dev) / PostgreSQL (prod)" data-shape="cylinder">
+  <rect x="387.84191666666663" y="903" width="233.86899999999997" height="53.80000000000001" fill="var(--_node-fill)" stroke="none" />
+  <line x1="387.84191666666663" y1="903" x2="387.84191666666663" y2="956.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="621.7109166666667" y1="903" x2="621.7109166666667" y2="956.8" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="504.7764166666666" cy="956.8" rx="116.93449999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="504.7764166666666" cy="903" rx="116.93449999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="504.7764166666666" y="929.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="504.7764166666666" dy="-3.9000000000000012">SQLAlchemy 2.0 + Alembic</tspan><tspan x="504.7764166666666" dy="16.900000000000002">SQLite (dev) / PostgreSQL (prod)</tspan></text>
+</g>
+<g class="node" data-id="Snap" data-label="public_work_snapshots +
+citizen_reports" data-shape="cylinder">
+  <rect x="854.4665952380954" y="971.3" width="193.855" height="53.80000000000001" fill="var(--_node-fill)" stroke="none" />
+  <line x1="854.4665952380954" y1="971.3" x2="854.4665952380954" y2="1025.1" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1048.3215952380954" y1="971.3" x2="1048.3215952380954" y2="1025.1" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="951.3940952380954" cy="1025.1" rx="96.9275" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="951.3940952380954" cy="971.3" rx="96.9275" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="951.3940952380954" y="998.1999999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="951.3940952380954" dy="-3.9000000000000012">public_work_snapshots +</tspan><tspan x="951.3940952380954" dy="16.900000000000002">citizen_reports</tspan></text>
+</g>
+<g class="node" data-id="Officer" data-label="Officer App (/officer/*)" data-shape="rectangle">
+  <rect x="454.5668396825397" y="84" width="167.92" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="538.5268396825397" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Officer App (/officer/*)</text>
+</g>
+<g class="node" data-id="Field" data-label="Field App (/field/*)" data-shape="rectangle">
+  <rect x="650.4868396825397" y="84" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="723.3318396825397" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Field App (/field/*)</text>
+</g>
+<g class="node" data-id="Public" data-label="Public Portal (/public/*)" data-shape="rectangle">
+  <rect x="249.75483968253968" y="84" width="176.81199999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="338.1608396825397" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Public Portal (/public/*)</text>
+</g>
+<g class="node" data-id="Main" data-label="main.py (app factory + feature flag loader)" data-shape="rectangle">
+  <rect x="391.2113396825397" y="240.9" width="279.06999999999994" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="530.7463396825397" y="259.35" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">main.py (app factory + feature flag loader)</text>
+</g>
+<g class="node" data-id="Core" data-label="core/ (config, db, auth, audit, event_bus, clock, errors)" data-shape="rectangle">
+  <rect x="328.19141666666667" y="789.1" width="353.16999999999985" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="504.7764166666666" y="807.5500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">core/ (config, db, auth, audit, event_bus, clock, errors)</text>
+</g>
+<g class="node" data-id="Org" data-label="org_hierarchy" data-shape="rectangle">
+  <rect x="331.52353968253965" y="704.2" width="129.388" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="396.21753968253967" y="722.6500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">org_hierarchy</text>
+</g>
+<g class="node" data-id="WG" data-label="work_graph" data-shape="rectangle">
+  <rect x="188.95553968253967" y="704.2" width="114.568" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="246.23953968253966" y="722.6500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">work_graph</text>
+</g>
+<g class="node" data-id="RE" data-label="routing_engine" data-shape="rectangle">
+  <rect x="82.91916666666657" y="503" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="148.35416666666657" y="521.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">routing_engine</text>
+</g>
+<g class="node" data-id="SLA" data-label="tracking_sla" data-shape="rectangle">
+  <rect x="405.3354166666667" y="503" width="116.05000000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="463.36041666666665" y="521.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">tracking_sla</text>
+</g>
+<g class="node" data-id="RH" data-label="review_hub" data-shape="rectangle">
+  <rect x="461.74766666666665" y="349.8" width="111.60399999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="517.5496666666667" y="368.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">review_hub</text>
+</g>
+<g class="node" data-id="PP" data-label="public_portal" data-shape="rectangle">
+  <rect x="765.5840666666668" y="503" width="119.01400000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="825.0910666666668" y="521.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">public_portal</text>
+</g>
+<g class="node" data-id="Opt1" data-label="assets (flagged off)" data-shape="rectangle">
+  <rect x="836.0910666666667" y="349.8" width="150.136" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="911.1590666666667" y="368.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">assets (flagged off)</text>
+</g>
+<g class="node" data-id="Opt2" data-label="integrations (flagged off)" data-shape="rectangle">
+  <rect x="1014.2270666666667" y="349.8" width="179.77599999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1104.1150666666667" y="368.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">integrations (flagged off)</text>
+</g>
+</svg>

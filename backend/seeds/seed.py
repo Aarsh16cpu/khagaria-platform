@@ -12,11 +12,15 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from datetime import date, datetime, timedelta, timezone
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.core.db import SessionLocal
 from app.modules.org_hierarchy.models import Department, Office, Officer
+from app.modules.work_graph.models import Task, TaskDependency, Work
 
 DEPARTMENTS = [
     ("BCD", "Building Construction"),
@@ -119,9 +123,208 @@ def seed_org(db: Session) -> dict[str, int]:
     }
 
 
+def seed_works(db: Session) -> dict[str, int]:
+    """Idempotently seed fictional sample works across states and historical tasks."""
+    depts = {d.code: d for d in db.scalars(select(Department)).all()}
+    officers = {o.name: o for o in db.scalars(select(Officer)).all()}
+    dm = officers["Raghavendra Prasad"]
+    today = clock.today()
+
+    def _ensure_work(
+        code: str,
+        title: str,
+        category: str,
+        block: str,
+        priority: int,
+        target_offset_days: int,
+        state: str,
+        lat: float,
+        lon: float,
+    ) -> Work:
+        existing = db.scalar(select(Work).where(Work.code == code))
+        if existing is not None:
+            return existing
+        work = Work(
+            code=code,
+            title=title,
+            category=category,
+            block=block,
+            priority=priority,
+            target_date=today + timedelta(days=target_offset_days),
+            state=state,
+            latitude=lat,
+            longitude=lon,
+            created_by=dm.id,
+            created_at=clock.now(),
+        )
+        db.add(work)
+        db.flush()
+        return work
+
+    def _ensure_task(
+        work: Work,
+        title: str,
+        dept_code: str,
+        owner_name: str | None,
+        planned_days: int,
+        start_offset: int,
+        deadline_offset: int,
+        status: str,
+        sort_order: int,
+        public_summary: str,
+        blocker_reason: str | None = None,
+        completed_offset: int | None = None,
+        depends_on: list[Task] | None = None,
+    ) -> Task:
+        existing = db.scalar(
+            select(Task).where(Task.work_id == work.id, Task.title == title)
+        )
+        if existing is not None:
+            return existing
+        completed_at = None
+        if status == "done" and completed_offset is not None:
+            d = today + timedelta(days=completed_offset)
+            completed_at = datetime(d.year, d.month, d.day, 10, 0, tzinfo=timezone.utc)
+        task = Task(
+            work_id=work.id,
+            department_id=depts[dept_code].id,
+            owner_id=officers[owner_name].id if owner_name else None,
+            title=title,
+            planned_days=planned_days,
+            start_date=today + timedelta(days=start_offset),
+            deadline=today + timedelta(days=deadline_offset),
+            status=status,
+            blocker_reason=blocker_reason,
+            public_summary=public_summary,
+            completed_at=completed_at,
+            sort_order=sort_order,
+        )
+        db.add(task)
+        db.flush()
+        for pred in depends_on or []:
+            db.add(TaskDependency(task_id=task.id, depends_on_task_id=pred.id))
+        db.flush()
+        return task
+
+    # Work 1: Drainage clearance in Alauli (in_progress)
+    w1 = _ensure_work(
+        "KHG-2026-0001",
+        "Drainage clearance, Market Lane, Alauli",
+        "drainage_clearance",
+        "Alauli",
+        1,
+        10,
+        "in_progress",
+        25.6312,
+        86.5784,
+    )
+    t1a = _ensure_task(
+        w1, "Site Inspection", "BDO", "Prakash Narayan", 2, -6, -4, "done", 0,
+        "Initial inspection of blocked market lane drain completed.",
+        completed_offset=-4,
+    )
+    t1b = _ensure_task(
+        w1, "Desilting and Clearance", "MPB", "Deepak Yadav", 5, -3, 3, "in_progress", 1,
+        "Desilting work underway along Market Lane stretch.",
+        depends_on=[t1a],
+    )
+    _ensure_task(
+        w1, "Quality Verification", "BDO", "Prakash Narayan", 2, 4, 7, "not_started", 2,
+        "Post-clearance flow verification pending.",
+        depends_on=[t1b],
+    )
+
+    # Work 2: Flood relief request in Chautham (approved)
+    w2 = _ensure_work(
+        "KHG-2026-0002",
+        "Flood relief request, Chautham",
+        "flood_relief_request",
+        "Chautham",
+        1,
+        12,
+        "approved",
+        25.5651,
+        86.6092,
+    )
+    t2a = _ensure_task(
+        w2, "Damage Assessment", "BDO", "Prakash Narayan", 2, 0, 2, "not_started", 0,
+        "Rapid field assessment of affected habitations scheduled.",
+    )
+    _ensure_task(
+        w2, "Emergency Water Provision", "PHED", "Smita Sinha", 3, 3, 6, "not_started", 1,
+        "Temporary safe drinking water supply planned.",
+        depends_on=[t2a],
+    )
+    _ensure_task(
+        w2, "Temporary Shelter Setup", "BCD", "Pooja Kumari", 4, 3, 7, "not_started", 2,
+        "Community shelter preparation planned.",
+        depends_on=[t2a],
+    )
+
+    # Work 3: Completed historical school repair in Alauli (keeps Beldaur clean for live demo!)
+    w3 = _ensure_work(
+        "KHG-2026-0003",
+        "Repair Primary School Annex, Alauli",
+        "school_repair",
+        "Alauli",
+        2,
+        -5,
+        "completed",
+        25.6350,
+        86.5820,
+    )
+    t3a = _ensure_task(
+        w3, "Administrative Sanction", "DEO", "Neha Kumari", 4, -20, -16, "done", 0,
+        "Administrative sanction issued.",
+        completed_offset=-17,
+    )
+    _ensure_task(
+        w3, "Building Repair", "BCD", "Rohan Mandal", 8, -15, -7, "done", 1,
+        "Roof waterproofing and classroom masonry completed.",
+        completed_offset=-8,
+        depends_on=[t3a],
+    )
+    _ensure_task(
+        w3, "Water Supply", "PHED", "Smita Sinha", 6, -15, -9, "done", 2,
+        "Handpump and storage tank restored.",
+        completed_offset=-6,  # slightly late to differentiate on-time rate later
+    )
+
+    # Extra historical task for Amitabh Roy (BCD) to create realistic routing signal variety.
+    w4 = _ensure_work(
+        "KHG-2026-0004",
+        "Structural Audit & Repair, Block School, Chautham",
+        "school_repair",
+        "Chautham",
+        3,
+        -2,
+        "completed",
+        25.5700,
+        86.6120,
+    )
+    _ensure_task(
+        w4, "Building Repair", "BCD", "Amitabh Roy", 5, -14, -9, "done", 0,
+        "Boundary wall and classroom plastering completed.",
+        completed_offset=-10,
+    )
+    _ensure_task(
+        w4, "Follow-up Drainage Repair", "BCD", "Rohan Mandal", 4, -10, -6, "done", 1,
+        "School courtyard drainage channel completed.",
+        completed_offset=-3,  # late completion
+    )
+
+    db.flush()
+    return {
+        "works": db.query(Work).count(),
+        "tasks": db.query(Task).count(),
+        "dependencies": db.query(TaskDependency).count(),
+    }
+
+
 def seed_all(db: Session) -> dict[str, int]:
     """Run all phase seeds idempotently."""
     counts = seed_org(db)
+    counts.update(seed_works(db))
     db.commit()
     return counts
 

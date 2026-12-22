@@ -117,3 +117,209 @@ export function demoLogin(officerId: number): Promise<DemoLoginResponse> {
 export function fetchMe(): Promise<CurrentUser> {
   return apiFetch<CurrentUser>("/api/v1/auth/me");
 }
+
+export interface Department {
+  id: number;
+  name: string;
+  code: string;
+}
+
+export interface Officer {
+  id: number;
+  name: string;
+  designation: string;
+  office_id: number;
+  office_name: string;
+  department_id: number | null;
+  department_name: string | null;
+  role: string;
+  is_active: boolean;
+  on_leave: boolean;
+}
+
+export interface WorkSummary {
+  id: number;
+  code: string;
+  title: string;
+  category: string;
+  block: string;
+  latitude: number | null;
+  longitude: number | null;
+  priority: number;
+  target_date: string;
+  state: string;
+  approved_delay_reason: string | null;
+  created_by: number;
+  created_at: string;
+  task_count: number;
+  done_count: number;
+  blocked_count: number;
+  department_names: string[];
+  projected_finish_date: string | null;
+}
+
+export interface TaskItem {
+  id: number;
+  work_id: number;
+  department_id: number;
+  department_name: string;
+  owner_id: number | null;
+  owner_name: string | null;
+  owner_designation: string | null;
+  owner_office_id: number | null;
+  owner_office_name: string | null;
+  title: string;
+  planned_days: number;
+  start_date: string | null;
+  deadline: string | null;
+  status: string;
+  blocker_reason: string | null;
+  public_summary: string | null;
+  completed_at: string | null;
+  sort_order: number;
+  depends_on_task_ids: number[];
+  is_critical: boolean;
+  slack_days: number;
+  earliest_start: string | null;
+  earliest_finish: string | null;
+}
+
+export interface WorkDetail {
+  id: number;
+  code: string;
+  title: string;
+  category: string;
+  block: string;
+  latitude: number | null;
+  longitude: number | null;
+  priority: number;
+  target_date: string;
+  state: string;
+  approved_delay_reason: string | null;
+  created_by: number;
+  created_at: string;
+  tasks: TaskItem[];
+  dependencies: [number, number][];
+  critical_task_ids: number[];
+  projected_finish_date: string | null;
+  schedule_slip_days: number;
+}
+
+export interface WorkStateCounts {
+  total: number;
+  by_state: Record<string, number>;
+}
+
+export interface AuditEventItem {
+  id: number;
+  actor_id: number | null;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  before_json: Record<string, unknown> | null;
+  after_json: Record<string, unknown> | null;
+  reason: string | null;
+  created_at: string;
+}
+
+export function fetchDepartments(): Promise<Department[]> {
+  return apiFetch<Department[]>("/api/v1/org/departments");
+}
+
+export function fetchOfficers(): Promise<Officer[]> {
+  return apiFetch<Officer[]>("/api/v1/org/officers");
+}
+
+export function fetchWorksSummary(): Promise<WorkStateCounts> {
+  return apiFetch<WorkStateCounts>("/api/v1/works/summary");
+}
+
+export function fetchWorks(filters?: {
+  block?: string;
+  department_id?: number;
+  state?: string;
+}): Promise<WorkSummary[]> {
+  const params = new URLSearchParams();
+  if (filters?.block) params.set("block", filters.block);
+  if (filters?.department_id) params.set("department_id", String(filters.department_id));
+  if (filters?.state) params.set("state", filters.state);
+  const qs = params.toString();
+  return apiFetch<WorkSummary[]>(`/api/v1/works${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchWorkDetail(workId: number): Promise<WorkDetail> {
+  return apiFetch<WorkDetail>(`/api/v1/works/${workId}`);
+}
+
+export function createWork(payload: {
+  title: string;
+  category: string;
+  block: string;
+  priority: number;
+  target_date: string;
+  latitude?: number | null;
+  longitude?: number | null;
+}): Promise<WorkDetail> {
+  return apiFetch<WorkDetail>("/api/v1/works", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function addTask(
+  workId: number,
+  payload: {
+    title: string;
+    department_id: number;
+    owner_id?: number | null;
+    planned_days: number;
+    deadline?: string | null;
+    public_summary?: string | null;
+    depends_on_task_ids: number[];
+  }
+): Promise<WorkDetail> {
+  return apiFetch<WorkDetail>(`/api/v1/works/${workId}/tasks`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function patchTask(
+  taskId: number,
+  payload: {
+    title?: string;
+    owner_id?: number | null;
+    planned_days?: number;
+    deadline?: string | null;
+    public_summary?: string | null;
+    depends_on_task_ids?: number[];
+  }
+): Promise<TaskItem> {
+  return apiFetch<TaskItem>(`/api/v1/tasks/${taskId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteTask(taskId: number): Promise<void> {
+  return fetch(`/api/v1/tasks/${taskId}`, {
+    method: "DELETE",
+    headers: getStoredToken() ? { Authorization: `Bearer ${getStoredToken()}` } : {},
+  }).then(async (res) => {
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as ApiErrorBody;
+      throw new ApiError(res.status, body.code || `HTTP_${res.status}`, body.detail || res.statusText);
+    }
+  });
+}
+
+export function approveWork(workId: number): Promise<WorkDetail> {
+  return apiFetch<WorkDetail>(`/api/v1/works/${workId}/approve`, {
+    method: "POST",
+  });
+}
+
+export function fetchAudit(entity?: string): Promise<AuditEventItem[]> {
+  const qs = entity ? `?entity=${encodeURIComponent(entity)}` : "";
+  return apiFetch<AuditEventItem[]>(`/api/v1/audit${qs}`);
+}

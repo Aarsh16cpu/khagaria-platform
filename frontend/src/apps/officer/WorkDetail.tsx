@@ -1,13 +1,383 @@
-import { useParams } from "react-router-dom";
-import { PlaceholderCard } from "../../components/PlaceholderCard";
+import { FormEvent, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  addTask,
+  approveWork,
+  deleteTask,
+  fetchAudit,
+  fetchDepartments,
+  fetchOfficers,
+  fetchWorkDetail,
+  patchTask,
+} from "../../lib/api";
+import { useAuth } from "../../lib/auth";
+import { StatusBadge } from "../../components/StatusBadge";
+import { TaskGraph } from "../../components/TaskGraph";
 
 export default function WorkDetail() {
   const { id } = useParams();
+  const workId = Number(id);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDeptId, setNewDeptId] = useState("");
+  const [newOwnerId, setNewOwnerId] = useState("");
+  const [newDays, setNewDays] = useState(5);
+  const [newDeps, setNewDeps] = useState<number[]>([]);
+
+  const { data: work, isLoading, error } = useQuery({
+    queryKey: ["work", workId, user?.id],
+    queryFn: () => fetchWorkDetail(workId),
+    enabled: Boolean(user && workId),
+  });
+
+  const { data: departments } = useQuery({
+    queryKey: ["departments", user?.id],
+    queryFn: fetchDepartments,
+    enabled: Boolean(user),
+  });
+
+  const { data: officers } = useQuery({
+    queryKey: ["officers", user?.id],
+    queryFn: fetchOfficers,
+    enabled: Boolean(user),
+  });
+
+  const { data: auditEvents } = useQuery({
+    queryKey: ["audit", work?.code, user?.id],
+    queryFn: () => fetchAudit(`work:${work!.code}`),
+    enabled: Boolean(
+      user && work && ["authority", "dept_head", "coordinator"].includes(user.role)
+    ),
+  });
+
+  if (!user) {
+    return (
+      <section className="bg-white border border-slate-200 rounded-md p-6">
+        <p className="text-sm text-slate-600">Select an officer using the role switcher to inspect this work.</p>
+      </section>
+    );
+  }
+
+  if (isLoading) return <div className="text-sm text-slate-500">Loading work detail...</div>;
+  if (error || !work) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded p-4 text-sm text-red-700">
+        {error instanceof Error ? error.message : "Work not found."}
+      </div>
+    );
+  }
+
+  const isAuthority = user.role === "authority";
+  const isEditable = isAuthority && (work.state === "draft" || work.state === "proposed");
+
+  async function refresh() {
+    await queryClient.invalidateQueries({ queryKey: ["work", workId] });
+    await queryClient.invalidateQueries({ queryKey: ["audit", work?.code] });
+    await queryClient.invalidateQueries({ queryKey: ["works"] });
+  }
+
+  async function handleAddTask(e: FormEvent) {
+    e.preventDefault();
+    setActionError(null);
+    if (!newDeptId) return;
+    try {
+      await addTask(workId, {
+        title: newTitle,
+        department_id: Number(newDeptId),
+        owner_id: newOwnerId ? Number(newOwnerId) : null,
+        planned_days: Number(newDays),
+        depends_on_task_ids: newDeps,
+      });
+      setNewTitle("");
+      setNewDays(5);
+      setNewDeps([]);
+      await refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to add task.");
+    }
+  }
+
+  async function handleApprove() {
+    setActionError(null);
+    try {
+      await approveWork(workId);
+      await refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to approve work.");
+    }
+  }
+
   return (
-    <PlaceholderCard
-      title={`Work Detail (${id ?? ""})`}
-      phase="Phase 2–6"
-      description="Task graph, critical path, statuses, evidence, file references, append-only audit trail, and publish control."
-    />
+    <div className="space-y-6">
+      <div className="bg-white border border-slate-200 rounded-md p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Link to="/officer" className="text-xs text-blue-700 hover:underline">
+                ← Dashboard
+              </Link>
+              <span className="text-xs font-mono text-slate-500">{work.code}</span>
+              <StatusBadge value={work.state} />
+            </div>
+            <h1 className="text-2xl font-semibold text-slate-900">{work.title}</h1>
+            <p className="text-sm text-slate-600 mt-1">
+              Block: <strong>{work.block}</strong> · Category:{" "}
+              <strong>{work.category.replace(/_/g, " ")}</strong> · Priority:{" "}
+              <strong>P{work.priority}</strong>
+            </p>
+          </div>
+          <div className="text-right space-y-1">
+            <div className="text-xs text-slate-500">
+              Target Date: <strong className="text-slate-900">{work.target_date}</strong>
+            </div>
+            <div className="text-xs text-slate-500">
+              Projected Finish:{" "}
+              <strong className={work.schedule_slip_days > 0 ? "text-red-700" : "text-emerald-700"}>
+                {work.projected_finish_date ?? "—"}
+              </strong>
+              {work.schedule_slip_days > 0 && ` (+${work.schedule_slip_days}d slip)`}
+            </div>
+            {isAuthority && work.state === "proposed" && (
+              <button
+                onClick={handleApprove}
+                className="mt-2 bg-emerald-700 text-white text-sm font-medium px-4 py-1.5 rounded hover:bg-emerald-800"
+              >
+                Approve Plan
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {actionError && (
+        <div className="p-3 rounded border border-red-200 bg-red-50 text-sm text-red-700">
+          {actionError}
+        </div>
+      )}
+
+      <section className="bg-white border border-slate-200 rounded-md p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-slate-900">Task Dependency Graph</h2>
+          <span className="text-xs text-amber-800">Amber outline = critical path</span>
+        </div>
+        <TaskGraph tasks={work.tasks} dependencies={work.dependencies} />
+      </section>
+
+      <section className="bg-white border border-slate-200 rounded-md">
+        <div className="p-4 border-b border-slate-200">
+          <h2 className="text-base font-semibold text-slate-900">Tasks ({work.tasks.length})</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th className="px-4 py-2.5">Task</th>
+                <th className="px-4 py-2.5">Department</th>
+                <th className="px-4 py-2.5">Owner</th>
+                <th className="px-4 py-2.5">Days</th>
+                <th className="px-4 py-2.5">Deadline</th>
+                <th className="px-4 py-2.5">Depends On</th>
+                <th className="px-4 py-2.5">Status</th>
+                {isEditable && <th className="px-4 py-2.5">Actions</th>}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {work.tasks.map((task) => {
+                const depTitles = task.depends_on_task_ids
+                  .map((depId) => work.tasks.find((t) => t.id === depId)?.title)
+                  .filter(Boolean);
+                return (
+                  <tr key={task.id}>
+                    <td className="px-4 py-3 font-medium">
+                      {task.title}
+                      {task.is_critical && (
+                        <span className="ml-2 text-[10px] uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
+                          Critical
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-xs">{task.department_name}</td>
+                    <td className="px-4 py-3 text-xs">
+                      {isEditable ? (
+                        <select
+                          aria-label={`Owner for ${task.title}`}
+                          value={task.owner_id ?? ""}
+                          onChange={async (e) => {
+                            setActionError(null);
+                            try {
+                              await patchTask(task.id, {
+                                owner_id: e.target.value ? Number(e.target.value) : null,
+                              });
+                              await refresh();
+                            } catch (err) {
+                              setActionError(err instanceof Error ? err.message : "Update failed");
+                            }
+                          }}
+                          className="border border-slate-300 rounded px-2 py-1 text-xs bg-white"
+                        >
+                          <option value="">Unassigned</option>
+                          {(officers ?? []).map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.name} ({o.department_name ?? o.role})
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        task.owner_name ?? "Unassigned"
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-xs">{task.planned_days}d</td>
+                    <td className="px-4 py-3 text-xs whitespace-nowrap">
+                      {isEditable ? (
+                        <input
+                          type="date"
+                          aria-label={`Deadline for ${task.title}`}
+                          value={task.deadline ?? ""}
+                          onChange={async (e) => {
+                            setActionError(null);
+                            try {
+                              await patchTask(task.id, {
+                                deadline: e.target.value || null,
+                              });
+                              await refresh();
+                            } catch (err) {
+                              setActionError(err instanceof Error ? err.message : "Update failed");
+                            }
+                          }}
+                          className="border border-slate-300 rounded px-2 py-1 text-xs"
+                        />
+                      ) : (
+                        task.deadline ?? task.earliest_finish ?? "—"
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-600">
+                      {depTitles.join(", ") || "—"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge value={task.status} />
+                    </td>
+                    {isEditable && (
+                      <td className="px-4 py-3">
+                        <button
+                          onClick={async () => {
+                            setActionError(null);
+                            try {
+                              await deleteTask(task.id);
+                              await refresh();
+                            } catch (err) {
+                              setActionError(err instanceof Error ? err.message : "Delete failed");
+                            }
+                          }}
+                          className="text-xs text-red-700 hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {isEditable && (
+          <form onSubmit={handleAddTask} className="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+            <h3 className="text-sm font-semibold text-slate-800">Add Task</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input
+                required
+                placeholder="Task title"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                className="border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white"
+              />
+              <select
+                required
+                value={newDeptId}
+                onChange={(e) => setNewDeptId(e.target.value)}
+                className="border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white"
+              >
+                <option value="">Department</option>
+                {(departments ?? []).map((d) => (
+                  <option key={d.id} value={d.id}>{d.name}</option>
+                ))}
+              </select>
+              <select
+                value={newOwnerId}
+                onChange={(e) => setNewOwnerId(e.target.value)}
+                className="border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white"
+              >
+                <option value="">Owner (optional)</option>
+                {(officers ?? []).map((o) => (
+                  <option key={o.id} value={o.id}>{o.name}</option>
+                ))}
+              </select>
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  value={newDays}
+                  onChange={(e) => setNewDays(Number(e.target.value))}
+                  className="w-20 border border-slate-300 rounded px-2.5 py-1.5 text-sm bg-white"
+                />
+                <button
+                  type="submit"
+                  className="flex-1 bg-slate-900 text-white text-sm font-medium px-3 py-1.5 rounded hover:bg-slate-800"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+            {work.tasks.length > 0 && (
+              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                <span>Depends on:</span>
+                {work.tasks.map((t) => (
+                  <label key={t.id} className="inline-flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      checked={newDeps.includes(t.id)}
+                      onChange={(e) =>
+                        setNewDeps((prev) =>
+                          e.target.checked ? [...prev, t.id] : prev.filter((x) => x !== t.id)
+                        )
+                      }
+                    />
+                    {t.title}
+                  </label>
+                ))}
+              </div>
+            )}
+          </form>
+        )}
+      </section>
+
+      {["authority", "dept_head", "coordinator"].includes(user.role) && (
+        <section className="bg-white border border-slate-200 rounded-md p-5">
+          <h2 className="text-base font-semibold text-slate-900 mb-3">Audit Trail (Append-Only)</h2>
+          {(auditEvents?.length ?? 0) === 0 ? (
+            <p className="text-sm text-slate-500">No audit events recorded for this work yet.</p>
+          ) : (
+            <ul className="divide-y divide-slate-200 text-xs">
+              {(auditEvents ?? []).map((ev) => (
+                <li key={ev.id} className="py-2 flex flex-wrap justify-between gap-2">
+                  <div>
+                    <span className="font-mono font-semibold text-slate-800">{ev.action}</span>
+                    {ev.reason && <span className="ml-2 text-slate-600">— {ev.reason}</span>}
+                  </div>
+                  <span className="text-slate-500">
+                    Actor #{ev.actor_id ?? "system"} · {new Date(ev.created_at).toLocaleString()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </div>
   );
 }
