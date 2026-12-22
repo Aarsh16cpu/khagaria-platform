@@ -933,3 +933,79 @@ def update_task_status(
             {"work_id": work.id, "work_code": work.code, "actor_id": actor.id},
         )
     return task
+
+
+def apply_review_plan_change(
+    db: Session,
+    *,
+    work_id: int,
+    task_id: int | None,
+    assignee_id: int | None,
+    new_deadline: date | None,
+    approved_delay_reason: str | None,
+    revise_plan: bool,
+    actor: CurrentUser,
+) -> Work:
+    """Apply a review-meeting plan change and optionally return work to 'proposed'."""
+    work = db.get(Work, work_id)
+    if work is None:
+        raise AppError(404, "WORK_NOT_FOUND", f"Work {work_id} not found.")
+
+    before_work = {
+        "state": work.state,
+        "approved_delay_reason": work.approved_delay_reason,
+    }
+    changed = False
+
+    if task_id is not None:
+        task = db.get(Task, task_id)
+        if task is None or task.work_id != work_id:
+            raise AppError(422, "INVALID_TASK", "Selected task does not belong to this work.")
+        before_task = {
+            "owner_id": task.owner_id,
+            "deadline": task.deadline.isoformat() if task.deadline else None,
+        }
+        if assignee_id is not None:
+            if org_service.get_officer(db, assignee_id) is None:
+                raise AppError(422, "OFFICER_NOT_FOUND", "Assignee officer does not exist.")
+            if task.owner_id != assignee_id:
+                task.owner_id = assignee_id
+                changed = True
+        if new_deadline is not None and task.deadline != new_deadline:
+            task.deadline = new_deadline
+            changed = True
+        if changed:
+            record_audit_event(
+                db,
+                actor_id=actor.id,
+                action="task.revised_by_review",
+                entity_type="task",
+                entity_id=task.id,
+                before=before_task,
+                after={
+                    "owner_id": task.owner_id,
+                    "deadline": task.deadline.isoformat() if task.deadline else None,
+                },
+            )
+
+    if approved_delay_reason is not None and approved_delay_reason.strip():
+        work.approved_delay_reason = approved_delay_reason.strip()
+
+    if revise_plan and changed and work.state in ("approved", "in_progress"):
+        work.state = "proposed"
+
+    if before_work["state"] != work.state or before_work["approved_delay_reason"] != work.approved_delay_reason:
+        record_audit_event(
+            db,
+            actor_id=actor.id,
+            action="work.revised_by_review",
+            entity_type="work",
+            entity_id=work.code,
+            before=before_work,
+            after={
+                "state": work.state,
+                "approved_delay_reason": work.approved_delay_reason,
+            },
+        )
+    db.flush()
+    return work
