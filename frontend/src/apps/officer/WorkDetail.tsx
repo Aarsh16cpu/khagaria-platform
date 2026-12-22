@@ -21,6 +21,7 @@ import {
 import { useAuth } from "../../lib/auth";
 import { StatusBadge } from "../../components/StatusBadge";
 import { TaskGraph } from "../../components/TaskGraph";
+import { auditActionLabel, categoryLabel, flagReasonLabel } from "../../lib/labels";
 
 export default function WorkDetail() {
   const { id } = useParams();
@@ -169,7 +170,7 @@ export default function WorkDetail() {
             <h1 className="text-2xl font-semibold text-slate-900">{work.title}</h1>
             <p className="text-sm text-slate-600 mt-1">
               Block: <strong>{work.block}</strong> · Category:{" "}
-              <strong>{work.category.replace(/_/g, " ")}</strong> · Priority:{" "}
+              <strong>{categoryLabel(work.category)}</strong> · Priority:{" "}
               <strong>P{work.priority}</strong>
             </p>
           </div>
@@ -562,8 +563,8 @@ export default function WorkDetail() {
             {flags!.map((flag) => (
               <li key={flag.id} className="bg-white border border-red-200 rounded p-2.5 flex flex-wrap justify-between gap-2">
                 <div>
-                  <span className="font-semibold uppercase text-[10px] bg-red-100 px-1.5 py-0.5 rounded mr-2">
-                    {flag.reason_code.replace(/_/g, " ")}
+                  <span className="font-semibold text-[11px] bg-red-100 px-1.5 py-0.5 rounded mr-2">
+                    {flagReasonLabel(flag.reason_code)}
                   </span>
                   {flag.reason_text}
                 </div>
@@ -664,7 +665,7 @@ export default function WorkDetail() {
               {(auditEvents ?? []).map((ev) => (
                 <li key={ev.id} className="py-2 flex flex-wrap justify-between gap-2">
                   <div>
-                    <span className="font-mono font-semibold text-slate-800">{ev.action}</span>
+                    <span className="font-semibold text-slate-800">{auditActionLabel(ev.action)}</span>
                     {ev.reason && <span className="ml-2 text-slate-600">— {ev.reason}</span>}
                   </div>
                   <span className="text-slate-500">

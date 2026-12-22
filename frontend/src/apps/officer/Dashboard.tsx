@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchDepartments, fetchFlags, fetchWorks, fetchWorksSummary } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { StatusBadge } from "../../components/StatusBadge";
+import { statusLabel } from "../../lib/labels";
 
 const BLOCKS = ["Beldaur", "Alauli", "Chautham"];
 const STATES = ["draft", "proposed", "approved", "in_progress", "completed", "closed"];
@@ -89,7 +90,7 @@ export default function OfficerDashboard() {
         </div>
         {STATES.map((st) => (
           <div key={st} className="bg-white border border-slate-200 rounded p-3">
-            <div className="text-xs text-slate-500 uppercase">{st.replace(/_/g, " ")}</div>
+            <div className="text-xs text-slate-500 uppercase">{statusLabel(st)}</div>
             <div className="text-2xl font-semibold">{summary?.by_state?.[st] ?? 0}</div>
           </div>
         ))}
@@ -127,7 +128,7 @@ export default function OfficerDashboard() {
           >
             <option value="">All states</option>
             {STATES.map((st) => (
-              <option key={st} value={st}>{st.replace(/_/g, " ")}</option>
+              <option key={st} value={st}>{statusLabel(st)}</option>
             ))}
           </select>
         </div>

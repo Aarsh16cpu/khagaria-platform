@@ -17,6 +17,7 @@ import {
 } from "../../lib/offlineQueue";
 import { StatusBadge } from "../../components/StatusBadge";
 import { EmptyState, ErrorBanner, LoadingState } from "../../components/States";
+import { statusLabel } from "../../lib/labels";
 
 function TaskCard({
   task,
@@ -55,14 +56,14 @@ function TaskCard({
           blockerReason: reason,
         });
         setShowBlockerForm(false);
-        const queuedMsg = `Queued offline: set "${task.title}" to ${status.replace(/_/g, " ")}.`;
+        const queuedMsg = `Queued offline: set "${task.title}" to ${statusLabel(status)}.`;
         setMsg(queuedMsg);
         onQueued(queuedMsg);
         return;
       }
       await updateTaskStatus(task.id, { status, blocker_reason: reason });
       setShowBlockerForm(false);
-      setMsg(`Updated status to ${status.replace(/_/g, " ")}.`);
+      setMsg(`Updated status to ${statusLabel(status)}.`);
       onChanged();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Failed to update task.");
@@ -362,7 +363,7 @@ export default function MyTasks() {
               {queue.map((item) => (
                 <li key={item.id} className="bg-white/80 rounded px-2 py-1 border border-slate-200">
                   {item.kind === "status"
-                    ? `Status → ${item.status.replace(/_/g, " ")}: ${item.taskTitle}`
+                    ? `Status → ${statusLabel(item.status)}: ${item.taskTitle}`
                     : `Evidence (${item.fileName}): ${item.taskTitle}`}
                 </li>
               ))}
