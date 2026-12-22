@@ -504,3 +504,78 @@ export function updateDemoClock(payload: { date?: string; clear?: boolean }): Pr
     body: JSON.stringify(payload),
   });
 }
+
+export interface ReviewItem {
+  flag_id: number;
+  work_id: number;
+  work_code: string;
+  work_title: string;
+  work_block: string;
+  work_priority: number;
+  work_state: string;
+  task_id: number | null;
+  task_title: string | null;
+  task_deadline: string | null;
+  reason_code: string;
+  reason_text: string;
+  responsible_office_id: number;
+  responsible_office_name: string;
+  escalation_level: number;
+  escalation_label: string;
+  days_overdue: number;
+  blocked_downstream_count: number;
+  suggested_next_step: string;
+  raised_at: string;
+}
+
+export interface ReviewActionItem {
+  id: number;
+  work_id: number;
+  work_code: string;
+  work_title: string;
+  work_state: string;
+  task_id: number | null;
+  task_title: string | null;
+  flag_id: number | null;
+  decision_text: string;
+  assignee_id: number | null;
+  assignee_name: string | null;
+  new_deadline: string | null;
+  evidence_required: boolean;
+  evidence_count: number;
+  status: string;
+  created_by: number;
+  created_at: string;
+  closed_at: string | null;
+}
+
+export function fetchReviewList(): Promise<ReviewItem[]> {
+  return apiFetch<ReviewItem[]>("/api/v1/review/list");
+}
+
+export function fetchReviewActions(): Promise<ReviewActionItem[]> {
+  return apiFetch<ReviewActionItem[]>("/api/v1/review/actions");
+}
+
+export function recordReviewDecision(payload: {
+  work_id: number;
+  task_id?: number | null;
+  flag_id?: number | null;
+  decision_text: string;
+  assignee_id?: number | null;
+  new_deadline?: string | null;
+  evidence_required: boolean;
+  approved_delay_reason?: string | null;
+  revise_plan: boolean;
+}): Promise<ReviewActionItem> {
+  return apiFetch<ReviewActionItem>("/api/v1/review/decisions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function closeReviewAction(actionId: number): Promise<ReviewActionItem> {
+  return apiFetch<ReviewActionItem>(`/api/v1/review/actions/${actionId}/close`, {
+    method: "POST",
+  });
+}

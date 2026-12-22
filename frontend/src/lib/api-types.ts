@@ -468,6 +468,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/review/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review List */
+        get: operations["get_review_list_api_v1_review_list_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Review Decision */
+        post: operations["post_review_decision_api_v1_review_decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review Actions */
+        get: operations["get_review_actions_api_v1_review_actions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/actions/{action_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Action */
+        post: operations["close_action_api_v1_review_actions__action_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -827,6 +895,121 @@ export interface components {
             is_critical: boolean;
             /** Candidates */
             candidates: components["schemas"]["CandidateSuggestionOut"][];
+        };
+        /** ReviewActionOut */
+        ReviewActionOut: {
+            /** Id */
+            id: number;
+            /** Work Id */
+            work_id: number;
+            /** Work Code */
+            work_code: string;
+            /** Work Title */
+            work_title: string;
+            /** Work State */
+            work_state: string;
+            /** Task Id */
+            task_id: number | null;
+            /** Task Title */
+            task_title: string | null;
+            /** Flag Id */
+            flag_id: number | null;
+            /** Decision Text */
+            decision_text: string;
+            /** Assignee Id */
+            assignee_id: number | null;
+            /** Assignee Name */
+            assignee_name: string | null;
+            /** New Deadline */
+            new_deadline: string | null;
+            /** Evidence Required */
+            evidence_required: boolean;
+            /** Evidence Count */
+            evidence_count: number;
+            /** Status */
+            status: string;
+            /** Created By */
+            created_by: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Closed At */
+            closed_at: string | null;
+        };
+        /** ReviewDecisionCreate */
+        ReviewDecisionCreate: {
+            /** Work Id */
+            work_id: number;
+            /** Task Id */
+            task_id?: number | null;
+            /** Flag Id */
+            flag_id?: number | null;
+            /** Decision Text */
+            decision_text: string;
+            /** Assignee Id */
+            assignee_id?: number | null;
+            /** New Deadline */
+            new_deadline?: string | null;
+            /**
+             * Evidence Required
+             * @default true
+             */
+            evidence_required: boolean;
+            /** Approved Delay Reason */
+            approved_delay_reason?: string | null;
+            /**
+             * Revise Plan
+             * @default true
+             */
+            revise_plan: boolean;
+        };
+        /** ReviewItemOut */
+        ReviewItemOut: {
+            /** Flag Id */
+            flag_id: number;
+            /** Work Id */
+            work_id: number;
+            /** Work Code */
+            work_code: string;
+            /** Work Title */
+            work_title: string;
+            /** Work Block */
+            work_block: string;
+            /** Work Priority */
+            work_priority: number;
+            /** Work State */
+            work_state: string;
+            /** Task Id */
+            task_id: number | null;
+            /** Task Title */
+            task_title: string | null;
+            /** Task Deadline */
+            task_deadline: string | null;
+            /** Reason Code */
+            reason_code: string;
+            /** Reason Text */
+            reason_text: string;
+            /** Responsible Office Id */
+            responsible_office_id: number;
+            /** Responsible Office Name */
+            responsible_office_name: string;
+            /** Escalation Level */
+            escalation_level: number;
+            /** Escalation Label */
+            escalation_label: string;
+            /** Days Overdue */
+            days_overdue: number;
+            /** Blocked Downstream Count */
+            blocked_downstream_count: number;
+            /** Suggested Next Step */
+            suggested_next_step: string;
+            /**
+             * Raised At
+             * Format: date-time
+             */
+            raised_at: string;
         };
         /** RunCheckOut */
         RunCheckOut: {
@@ -2125,6 +2308,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClockStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_review_list_api_v1_review_list_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewItemOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_review_decision_api_v1_review_decisions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecisionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_review_actions_api_v1_review_actions_get: {
+        parameters: {
+            query?: {
+                work_id?: number | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewActionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_action_api_v1_review_actions__action_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                action_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewActionOut"];
                 };
             };
             /** @description Validation Error */
