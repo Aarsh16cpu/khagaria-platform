@@ -238,6 +238,24 @@ export default function ReviewList() {
                   {item.task_title ? ` — ${item.task_title}` : ""}
                 </div>
                 <p className="text-sm text-slate-700">{item.reason_text}</p>
+                {item.task_id !== null && item.on_critical_path && (
+                  <p className="text-xs font-medium text-amber-900">
+                    On the critical path: this delay moves the finish date.
+                    {item.blocked_downstream_count > 0 &&
+                      ` It also blocks ${item.blocked_downstream_count} later ${
+                        item.blocked_downstream_count === 1 ? "task" : "tasks"
+                      }.`}
+                  </p>
+                )}
+                {item.task_id !== null &&
+                  !item.on_critical_path &&
+                  item.slack_days !== null &&
+                  item.slack_days !== undefined && (
+                    <p className="text-xs text-slate-700">
+                      Has {item.slack_days} {item.slack_days === 1 ? "day" : "days"} of slack: the
+                      finish date is not affected yet.
+                    </p>
+                  )}
                 <p className="text-xs text-slate-600">
                   Responsible office: <strong>{item.responsible_office_name}</strong> · Escalation:{" "}
                   <strong>L{item.escalation_level} ({item.escalation_label})</strong>

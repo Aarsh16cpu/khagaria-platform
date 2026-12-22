@@ -1204,6 +1204,13 @@ export interface components {
             days_overdue: number;
             /** Blocked Downstream Count */
             blocked_downstream_count: number;
+            /**
+             * On Critical Path
+             * @default false
+             */
+            on_critical_path: boolean;
+            /** Slack Days */
+            slack_days?: number | null;
             /** Suggested Next Step */
             suggested_next_step: string;
             /**

@@ -43,6 +43,7 @@ Presentation: Tuesday 22 December 2026, 2:40 PM, Google Meet. About 20 minutes i
 - **Say:** "The system proposes three tasks from a template. The sanction must finish before the repair starts. The water supply runs in parallel. For each task it suggests an owner and tells us why, in plain words. It never assigns anything on its own."
 - **Do:** point at the task graph and the highlighted critical path. Change one suggested owner to show control. Click **Approve plan**.
 - **Watch for:** the reasons ("2 open tasks", "3 similar works completed"). There is no hidden score.
+- **Say about the amber outline:** "The amber tasks are the critical path, the longest chain of dependent tasks. They decide the finish date. The water supply has slack, meaning it can slip a few days without delaying anything. The target is what the DM asked for, and the projected finish is what this plan delivers. The gap is the buffer."
 
 ### Scene 4: The field officer updates, even offline (60 seconds)
 - **Screen:** switch to the officer who owns the Administrative Sanction (named on the work page). Open the field view.
@@ -56,6 +57,7 @@ Presentation: Tuesday 22 December 2026, 2:40 PM, Google Meet. About 20 minutes i
 ### Scene 6: The delay explains itself (90 seconds)
 - **Screen:** switch back to the **Authority**, then the Review page.
 - **Say:** "The sanction is late. The system tells us why, which office is responsible, and how far it has escalated. This is the list for the review meeting, ranked by how long things have been stuck."
+- **Say:** "This delay is on the critical path, so it threatens the finish date for the whole school repair. A delay on the water supply, which has slack, would matter much less. That is why this item ranks first."
 - **Do:** record a decision: a new deadline, an approved delay reason ("Extended for revised estimate approval"), and evidence required. If the work returns to Proposed, click **Approve plan** again and say: "Changing the plan means the DM approves again."
 - **Say:** "The decision becomes a tracked action with an owner, a date and a proof requirement."
 
@@ -82,6 +84,7 @@ Never apologise at length. A calm recovery looks better than a perfect run.
 ## Likely questions and short answers
 
 - **How is this different from e-Office?** e-Office moves a file from person to person. We model one work across departments, flag what is stuck and why, and give citizens a view. We would link to e-Office file numbers, not replace it.
+- **What does "critical" mean on the graph?** It marks the longest chain of dependent tasks. A delay on it moves the finish date. Other tasks have slack, which is how many days they can slip safely.
 - **Is the routing automatic?** It proposes, with reasons. A person approves every assignment.
 - **What data do you need from us?** Nothing sensitive to start. Sample data first, then reference linking and file imports.
 - **Are officer names public?** Not by default. The portal shows the office. Showing names is the district's decision.

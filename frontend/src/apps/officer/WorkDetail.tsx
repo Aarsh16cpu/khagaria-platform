@@ -175,16 +175,61 @@ export default function WorkDetail() {
             </p>
           </div>
           <div className="text-right space-y-1">
-            <div className="text-xs text-slate-500">
-              Target Date: <strong className="text-slate-900">{work.target_date}</strong>
-            </div>
-            <div className="text-xs text-slate-500">
-              Projected Finish:{" "}
-              <strong className={work.schedule_slip_days > 0 ? "text-red-700" : "text-emerald-700"}>
-                {work.projected_finish_date ?? "—"}
-              </strong>
-              {work.schedule_slip_days > 0 && ` (+${work.schedule_slip_days}d slip)`}
-            </div>
+            {(() => {
+              const targetMs = new Date(`${work.target_date}T00:00:00Z`).getTime();
+              const projMs = work.projected_finish_date
+                ? new Date(`${work.projected_finish_date}T00:00:00Z`).getTime()
+                : null;
+              const diffDays =
+                projMs !== null ? Math.round((projMs - targetMs) / 86_400_000) : null;
+              return (
+                <>
+                  <div className="text-xs text-slate-500">
+                    <span
+                      tabIndex={0}
+                      title="the date the authority asked for"
+                      aria-label="Target Date: the date the authority asked for"
+                      className="underline decoration-dotted cursor-help"
+                    >
+                      Target Date
+                    </span>
+                    : <strong className="text-slate-900">{work.target_date}</strong>
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    <span
+                      tabIndex={0}
+                      title="the finish date this plan delivers"
+                      aria-label="Projected Finish: the finish date this plan delivers"
+                      className="underline decoration-dotted cursor-help"
+                    >
+                      Projected Finish
+                    </span>
+                    :{" "}
+                    <strong
+                      className={
+                        diffDays !== null && diffDays > 0 ? "text-red-700" : "text-emerald-700"
+                      }
+                    >
+                      {work.projected_finish_date ?? "—"}
+                    </strong>
+                  </div>
+                  {diffDays !== null && (
+                    <div
+                      data-testid="schedule-buffer"
+                      className={`text-xs font-medium ${
+                        diffDays > 0 ? "text-red-700" : "text-emerald-700"
+                      }`}
+                    >
+                      {diffDays > 0
+                        ? `Over target by ${diffDays} ${diffDays === 1 ? "day" : "days"}`
+                        : diffDays < 0
+                        ? `Buffer: ${Math.abs(diffDays)} ${Math.abs(diffDays) === 1 ? "day" : "days"}`
+                        : "On target (0 days buffer)"}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
             {isAuthority && work.state === "draft" && (
               <button
                 onClick={handlePropose}
@@ -268,9 +313,12 @@ export default function WorkDetail() {
       )}
 
       <section className="bg-white border border-slate-200 rounded-md p-5 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="space-y-1">
           <h2 className="text-base font-semibold text-slate-900">Task Dependency Graph</h2>
-          <span className="text-xs text-amber-800">Amber outline = critical path</span>
+          <p className="text-xs text-slate-600">
+            Amber outline = critical path: the longest chain of dependent tasks. A delay here
+            moves the finish date. Slack = days a task can slip without delaying the work.
+          </p>
         </div>
         <TaskGraph tasks={work.tasks} dependencies={work.dependencies} />
       </section>
@@ -302,9 +350,21 @@ export default function WorkDetail() {
                   <tr key={task.id}>
                     <td className="px-4 py-3 font-medium">
                       {task.title}
-                      {task.is_critical && (
-                        <span className="ml-2 text-[10px] uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
+                      {task.is_critical ? (
+                        <span
+                          tabIndex={0}
+                          title="Critical path: delaying this task moves the work finish date."
+                          className="ml-2 text-[10px] uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded cursor-help"
+                        >
                           Critical
+                        </span>
+                      ) : (
+                        <span
+                          tabIndex={0}
+                          title={`This task can slip ${task.slack_days} ${task.slack_days === 1 ? "day" : "days"} without delaying the work.`}
+                          className="ml-2 text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded cursor-help"
+                        >
+                          +{task.slack_days}d slack
                         </span>
                       )}
                     </td>

@@ -104,3 +104,47 @@ def test_review_ranking_and_decision_reapproval_and_evidence_gate(
     close_ok = client.post(f"/api/v1/review/actions/{action['id']}/close", headers=auth_h)
     assert close_ok.status_code == 200
     assert close_ok.json()["status"] == "closed"
+
+
+def test_review_items_report_critical_path_and_slack(
+    client: TestClient, db_session: Session
+) -> None:
+    authority = db_session.scalar(select(Officer).where(Officer.role == "authority"))
+    w2 = db_session.scalar(select(Work).where(Work.code == "KHG-2026-0002"))
+    assert authority and w2
+    auth_h = auth_headers(client, authority.id)
+
+    crit_task = db_session.scalar(
+        select(Task).where(Task.work_id == w2.id, Task.title == "Temporary Shelter Setup")
+    )
+    slack_task = db_session.scalar(
+        select(Task).where(Task.work_id == w2.id, Task.title == "Emergency Water Provision")
+    )
+    assert crit_task and slack_task
+
+    # Raise blockers on both a critical-path task and a parallel task with slack.
+    assert (
+        client.post(
+            f"/api/v1/tasks/{crit_task.id}/status",
+            headers=auth_h,
+            json={"status": "blocked", "blocker_reason": "Material delivery delayed"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/v1/tasks/{slack_task.id}/status",
+            headers=auth_h,
+            json={"status": "blocked", "blocker_reason": "Tanker inspection pending"},
+        ).status_code
+        == 200
+    )
+
+    items = client.get("/api/v1/review/list", headers=auth_h).json()
+    crit_item = next(x for x in items if x["task_id"] == crit_task.id)
+    slack_item = next(x for x in items if x["task_id"] == slack_task.id)
+
+    assert crit_item["on_critical_path"] is True
+    assert crit_item["slack_days"] == 0
+    assert slack_item["on_critical_path"] is False
+    assert slack_item["slack_days"] == 4

@@ -63,6 +63,9 @@ def get_ranked_review_list(
         blocked_downstream = (
             wg_service.get_downstream_blocked_count(db, task_id) if task_id is not None else 0
         )
+        cp_info = (
+            wg_service.get_task_critical_path_info(db, task_id) if task_id is not None else None
+        )
         items.append(
             {
                 "flag_id": flag["id"],
@@ -83,6 +86,8 @@ def get_ranked_review_list(
                 "escalation_label": flag["escalation_label"],
                 "days_overdue": days_overdue,
                 "blocked_downstream_count": blocked_downstream,
+                "on_critical_path": bool(cp_info["is_critical"]) if cp_info else False,
+                "slack_days": int(cp_info["slack_days"]) if cp_info else None,
                 "suggested_next_step": _suggest_next_step(
                     flag["reason_code"], flag["escalation_level"], blocked_downstream
                 ),

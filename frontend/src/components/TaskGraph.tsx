@@ -143,7 +143,21 @@ export function TaskGraph({ tasks, dependencies }: TaskGraphProps) {
               </text>
               <text x={10} y={73} fontSize={10} fill={task.is_critical ? "#92400e" : "#475569"}>
                 {task.planned_days}d · Due {task.deadline ?? task.earliest_finish ?? "TBD"}
-                {task.is_critical ? " · CRITICAL" : ` · +${task.slack_days}d slack`}
+                {task.is_critical ? (
+                  <tspan>
+                    <title>
+                      Critical path: delaying this task moves the work finish date.
+                    </title>
+                    {" · CRITICAL"}
+                  </tspan>
+                ) : (
+                  <tspan>
+                    <title>
+                      {`This task can slip ${task.slack_days} ${task.slack_days === 1 ? "day" : "days"} without delaying the work.`}
+                    </title>
+                    {` · +${task.slack_days}d slack`}
+                  </tspan>
+                )}
               </text>
             </g>
           );

@@ -524,6 +524,8 @@ export interface ReviewItem {
   escalation_label: string;
   days_overdue: number;
   blocked_downstream_count: number;
+  on_critical_path?: boolean;
+  slack_days?: number | null;
   suggested_next_step: string;
   raised_at: string;
 }

@@ -26,6 +26,8 @@ class ReviewItemOut(BaseModel):
     escalation_label: str
     days_overdue: int
     blocked_downstream_count: int
+    on_critical_path: bool = False
+    slack_days: int | None = None
     suggested_next_step: str
     raised_at: datetime
 
