@@ -143,3 +143,39 @@ def test_field_staff_sees_only_own_tasks(client: TestClient, db_session: Session
     tasks = resp.json()
     assert len(tasks) >= 1
     assert all(t["title"] == "Desilting and Clearance" for t in tasks)
+
+
+def test_school_repair_template_critical_path_and_slack(
+    client: TestClient, db_session: Session
+) -> None:
+    authority = db_session.scalar(select(Officer).where(Officer.role == "authority"))
+    assert authority is not None
+    auth_h = auth_headers(client, authority.id)
+
+    target = (clock.today() + timedelta(days=35)).isoformat()
+    created = client.post(
+        "/api/v1/works",
+        headers=auth_h,
+        json={
+            "title": "Test School Repair Critical Path",
+            "category": "school_repair",
+            "block": "Beldaur",
+            "priority": 1,
+            "target_date": target,
+        },
+    )
+    assert created.status_code == 201
+    work_id = created.json()["id"]
+
+    prop = client.post(f"/api/v1/works/{work_id}/propose", headers=auth_h)
+    assert prop.status_code == 200
+
+    detail = client.get(f"/api/v1/works/{work_id}", headers=auth_h).json()
+    by_title = {t["title"]: t for t in detail["tasks"]}
+
+    assert by_title["Administrative Sanction"]["is_critical"] is True
+    assert by_title["Administrative Sanction"]["slack_days"] == 0
+    assert by_title["Building Repair"]["is_critical"] is True
+    assert by_title["Building Repair"]["slack_days"] == 0
+    assert by_title["Water Supply"]["is_critical"] is False
+    assert by_title["Water Supply"]["slack_days"] > 0

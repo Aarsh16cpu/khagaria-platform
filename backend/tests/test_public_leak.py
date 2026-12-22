@@ -97,6 +97,10 @@ def test_public_endpoints_leak_no_internal_data(client: TestClient, db_session: 
         "blocker_reason",
         "decision_text",
         "contact",
+        "on_critical_path",
+        "slack_days",
+        "On the critical path",
+        "days of slack",
     ):
         assert forbidden not in all_public_text, f"Leaked forbidden token: {forbidden}"
 

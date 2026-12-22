@@ -160,6 +160,9 @@ def test_full_demo_walkthrough_scenario(
         assert first["reason_text"] and first["responsible_office_name"], (
             "Scene 6 failed: rank #1 item missing reason_text or responsible_office_name."
         )
+        assert first["on_critical_path"] is True and first["slack_days"] == 0, (
+            f"Scene 6 failed: expected Beldaur sanction on critical path with 0 slack, got {first}."
+        )
 
         secret_decision = "INTERNAL_DEMO_SMOKE_DECISION_NOTE_7741"
         approved_delay_reason = "Extended for revised estimate approval"
